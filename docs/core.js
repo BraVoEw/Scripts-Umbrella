@@ -70,6 +70,34 @@
           ["Effects", ["Neon: MMR and the pill glow", "RGB: color flow across rows and the frame", "Rainbow or three colors of your own", "Glow strength and flow speed"]]
         ]
       }
+    },
+    {
+      key: "party-finder", name: "Party Finder", file: "party_finder.lua", folder: "party_finder",
+      ver: "1.0.0", date: "2026-12-01T16:30:00Z", first: "2026-12-01T16:30:00Z",
+      color: ["#7f77dd", "#6a62cc"], tags: ["party"],
+      image: "pf-window.png", poster: "pf-window.png", focus: "0% 0%", shots: ["pf-window.png"],
+      ru: {
+        tagline: "Пати среди игроков со скриптом: нажал «Зайти», инвайт принялся сам",
+        shots: ["Окно поиска пати в главном меню"],
+        top: ["Список открытых пати с рангом, режимом и ролями", "Своя пати в пару кликов, игроки заходят сами", "Уведомление, когда появилась пати под твой ранг"],
+        desc: "Ищет пати среди игроков, у которых стоит скрипт. Нажал «Зайти», инвайт приходит и принимается сам. Можно создать свою пати, и игроки будут заходить в нее без твоего участия.",
+        groups: [
+          ["Поиск", ["Открытые пати: ник, ранг, режим, язык, кого ищут", "Фильтры: мой ранг, нужна моя роль, скрыть полные", "Режим и язык RU или EN", "Сколько игроков со скриптом сейчас онлайн"]],
+          ["Своя пати", ["Режим, кого ищешь и кого пускать по рангу", "Сколько вас уже в пати", "Скрипт сам шлет инвайт тем, кто заходит", "Сама продлевается, пока ты в меню"]],
+          ["Остальное", ["Уведомления о новых пати и объявлениях", "Звук, время и сторона уведомлений", "Свой цвет и размер окна", "Русский и английский"]]
+        ]
+      },
+      en: {
+        tagline: "Parties among players with the script: hit Join, the invite accepts itself",
+        shots: ["Party search window in the main menu"],
+        top: ["Open parties with rank, mode and roles", "Your own party in a couple of clicks, players join by themselves", "An alert when a party for your rank shows up"],
+        desc: "Finds a party among players who have the script. Hit Join, the invite comes and accepts itself. Create your own party and players join it without you doing anything.",
+        groups: [
+          ["Search", ["Open parties: nickname, rank, mode, language, who they need", "Filters: my rank, needs my role, hide full", "Mode and language RU or EN", "How many players with the script are online now"]],
+          ["Your party", ["Mode, who you need and who can join by rank", "How many of you are already in the party", "The script sends the invite to whoever joins", "Stays open while you are in the menu"]],
+          ["Other", ["Alerts about new parties and notices", "Sound, time and screen side of the alerts", "Your own window color and size", "Russian and English"]]
+        ]
+      }
     }
   ];
 
@@ -83,7 +111,7 @@
       scripts: ["скрипт", "скрипта", "скриптов"], downloads: ["загрузка", "загрузки", "загрузок"],
       stat_updated: "последнее обновление", updated: "обновлено",
       sec_scripts: "Скрипты", tag_auto: "обновляется сам", tag_all: "Все",
-      tag_draft: "Драфт", tag_shop: "Магазин", tag_profile: "Профиль",
+      tag_draft: "Драфт", tag_shop: "Магазин", tag_profile: "Профиль", tag_party: "Пати",
       download: "Скачать", more: "Подробнее", changes: "Что нового", close: "Закрыть",
       sec_install: "Установка", sec_install_sub: "одинаково для всех скриптов",
       s1_t: "Скачай", s1_d: "Кнопка «Скачать» у нужного скрипта, файл <code>.lua</code>.",
@@ -130,7 +158,7 @@
       scripts: ["script", "scripts"], downloads: ["download", "downloads"],
       stat_updated: "last update", updated: "updated",
       sec_scripts: "Scripts", tag_auto: "self-updating", tag_all: "All",
-      tag_draft: "Draft", tag_shop: "Shop", tag_profile: "Profile",
+      tag_draft: "Draft", tag_shop: "Shop", tag_profile: "Profile", tag_party: "Party",
       download: "Download", more: "Details", changes: "What's new", close: "Close",
       sec_install: "Install", sec_install_sub: "the same for every script",
       s1_t: "Download", s1_d: "Hit Download on the script you want, it is a <code>.lua</code> file.",

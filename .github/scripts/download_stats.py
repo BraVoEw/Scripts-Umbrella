@@ -5,7 +5,7 @@ import sys
 import urllib.request
 
 REPO = os.environ.get("GITHUB_REPOSITORY", "BraVoEw/Scripts-Umbrella")
-SCRIPTS = {"build-brain": "build_brain.lua", "history-changer": "history_changer.lua"}
+SCRIPTS = {"build-brain": "build_brain.lua", "history-changer": "history_changer.lua", "party-finder": "party_finder.lua"}
 
 
 def releases():
