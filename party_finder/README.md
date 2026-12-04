@@ -4,7 +4,7 @@
 
 Бесплатный скрипт для Umbrella (Dota 2). Ищет пати среди игроков, у которых стоит этот скрипт. Нажал «Зайти», инвайт приходит и принимается сам. Можно создать свою пати, и игроки будут заходить в нее без твоего участия.
 
-**[Скачать последнюю версию](https://github.com/BraVoEw/Scripts-Umbrella/releases/download/party-finder-v1.0.0/party_finder.lua)**
+**[Скачать последнюю версию](https://github.com/BraVoEw/Scripts-Umbrella/releases/download/party-finder-v1.0.1/party_finder.lua)**
 
 ![Окно Party Finder](../docs/assets/pf-window.png)
 

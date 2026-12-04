@@ -73,7 +73,7 @@
     },
     {
       key: "party-finder", name: "Party Finder", file: "party_finder.lua", folder: "party_finder",
-      ver: "1.0.0", date: "2026-12-01T16:30:00Z", first: "2026-12-01T16:30:00Z",
+      ver: "1.0.1", date: "2026-12-04T09:30:00Z", first: "2026-12-01T16:30:00Z",
       color: ["#7f77dd", "#6a62cc"], tags: ["party"],
       image: "pf-window.png", poster: "pf-window.png", focus: "0% 0%", shots: ["pf-window.png"],
       ru: {

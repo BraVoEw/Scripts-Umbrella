@@ -592,7 +592,7 @@ local JSON = require("assets.JSON")
 
 local K = {
 	CONFIG = "party_finder",
-	VERSION = "1.0.0",
+	VERSION = "1.0.1",
 	URL = "https://bb-party.bravoyt11.workers.dev",
 	TG = "https://t.me/renvain",
 	EXTEND_LEFT = 120,
@@ -786,6 +786,77 @@ local function read_file(path)
 	f:close()
 	return data
 end
+
+local Cfg = { api = nil, data = nil, path = nil }
+
+do
+	local api = type(Config) == "table" and Config or nil
+	local names = { "ReadInt", "WriteInt", "ReadString", "WriteString", "ReadFloat", "WriteFloat" }
+	local ok = api ~= nil
+	for _, n in ipairs(names) do
+		if ok and type(api[n]) ~= "function" then ok = false end
+	end
+	if ok then
+		Cfg.api = {}
+		for _, n in ipairs(names) do Cfg.api[n] = api[n] end
+	end
+end
+
+function Cfg.file()
+	if Cfg.path == nil then
+		local okd, dir = pcall(Engine.GetCheatDirectory)
+		dir = okd and type(dir) == "string" and dir or ""
+		if dir ~= "" and not dir:match("[\\/]$") then dir = dir .. "\\" end
+		Cfg.path = dir ~= "" and (dir .. "images\\pf_settings.json") or false
+	end
+	return Cfg.path or nil
+end
+
+function Cfg.load()
+	if Cfg.data then return Cfg.data end
+	local path = Cfg.file()
+	local data = path and decode(read_file(path) or "") or nil
+	Cfg.data = type(data) == "table" and data or {}
+	return Cfg.data
+end
+
+function Cfg.save()
+	local path = Cfg.file()
+	local text = path and encode(Cfg.data or {})
+	if not text then return end
+	local ok, f = pcall(io.open, path, "wb")
+	if ok and f then
+		f:write(text)
+		f:close()
+	end
+end
+
+function Cfg.read(kind, conf, key, def)
+	if Cfg.api then
+		local ok, v = pcall(Cfg.api["Read" .. kind], conf, key, def)
+		if ok and v ~= nil then return v end
+	end
+	local v = Cfg.load()[conf .. "." .. key]
+	if v == nil then return def end
+	if kind == "String" then return tostring(v) end
+	v = tonumber(v)
+	if v == nil then return def end
+	if kind == "Int" then return math.tointeger(v) or math.floor(v) end
+	return v
+end
+
+function Cfg.write(kind, conf, key, value)
+	if Cfg.api and pcall(Cfg.api["Write" .. kind], conf, key, value) then return end
+	Cfg.load()[conf .. "." .. key] = value
+	Cfg.save()
+end
+
+function Cfg.ReadInt(conf, key, def) return Cfg.read("Int", conf, key, def) end
+function Cfg.ReadFloat(conf, key, def) return Cfg.read("Float", conf, key, def) end
+function Cfg.ReadString(conf, key, def) return Cfg.read("String", conf, key, def) end
+function Cfg.WriteInt(conf, key, value) Cfg.write("Int", conf, key, value) end
+function Cfg.WriteFloat(conf, key, value) Cfg.write("Float", conf, key, value) end
+function Cfg.WriteString(conf, key, value) Cfg.write("String", conf, key, value) end
 
 local function mix(a, b, t)
 	return { a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t, a[3] + (b[3] - a[3]) * t }
@@ -991,7 +1062,7 @@ function D.avatar(sid, name, cx, cy, r)
 end
 
 function PF.cfg_int(key, def)
-	return Config.ReadInt(K.CONFIG, key, def)
+	return Cfg.ReadInt(K.CONFIG, key, def)
 end
 
 function PF.ok()
@@ -1013,7 +1084,7 @@ end
 
 function PF.lang()
 	if me.lang then return me.lang end
-	local saved = Config.ReadString(K.CONFIG, "lang", "")
+	local saved = Cfg.ReadString(K.CONFIG, "lang", "")
 	if saved == "ru" or saved == "en" then
 		me.lang = saved
 	else
@@ -1044,7 +1115,7 @@ function PF.filters()
 	if not pf.filter then
 		local raw = PF.cfg_int("filter", 5)
 		local mode = PF.cfg_int("fmode", -1)
-		local lang = Config.ReadString(K.CONFIG, "flang", "")
+		local lang = Cfg.ReadString(K.CONFIG, "flang", "")
 		pf.filter = {
 			rank = raw & 1 ~= 0, role = raw & 2 ~= 0, full = raw & 4 ~= 0,
 			mode = (mode >= 0 and mode < K.MODES) and mode or nil,
@@ -1056,9 +1127,9 @@ end
 
 function PF.save_filters()
 	local f = PF.filters()
-	Config.WriteInt(K.CONFIG, "filter", (f.rank and 1 or 0) | (f.role and 2 or 0) | (f.full and 4 or 0))
-	Config.WriteInt(K.CONFIG, "fmode", f.mode or -1)
-	Config.WriteString(K.CONFIG, "flang", f.lang or "")
+	Cfg.WriteInt(K.CONFIG, "filter", (f.rank and 1 or 0) | (f.role and 2 or 0) | (f.full and 4 or 0))
+	Cfg.WriteInt(K.CONFIG, "fmode", f.mode or -1)
+	Cfg.WriteString(K.CONFIG, "flang", f.lang or "")
 end
 
 function PF.say(key, arg)
@@ -1190,17 +1261,17 @@ end
 function PF.save()
 	local own = pf.own
 	if not own then
-		Config.WriteString(K.CONFIG, "own", "")
+		Cfg.WriteString(K.CONFIG, "own", "")
 		return
 	end
 	local left = math.max(0, math.floor(own.ends - state.clock))
-	Config.WriteString(K.CONFIG, "own", table.concat({ own.token, own.id, os.time() + left, own.mode, own.roles, own.lang or "en", PF.sid() or "0" }, "|"))
+	Cfg.WriteString(K.CONFIG, "own", table.concat({ own.token, own.id, os.time() + left, own.mode, own.roles, own.lang or "en", PF.sid() or "0" }, "|"))
 end
 
 function PF.restore()
 	if pf.restored then return end
 	pf.restored = true
-	local raw = Config.ReadString(K.CONFIG, "own", "")
+	local raw = Cfg.ReadString(K.CONFIG, "own", "")
 	local token, id, epoch, mode, roles, lang, sid = raw:match("^(%x+)|(%x+)|(%d+)|(%d+)|(%d+)|(%a+)|(%d+)$")
 	local left = epoch and (tonumber(epoch) - os.time()) or 0
 	if not token or left < 20 or sid ~= PF.sid() then return end
@@ -1370,7 +1441,7 @@ function PF.note_tick()
 		local poll = tonumber(data.poll)
 		if poll then note.poll = math.max(K.NOTE_MIN, math.min(K.NOTE_MAX, poll)) end
 		local list = type(data.parties) == "table" and data.parties or {}
-		if note.last == nil then note.last = tonumber(Config.ReadString(K.CONFIG, "note_at", "")) or 0 end
+		if note.last == nil then note.last = tonumber(Cfg.ReadString(K.CONFIG, "note_at", "")) or 0 end
 		local srv = tonumber(data.now) or 0
 		local watching = win.open and win.tab == "find"
 		local top, shown, fresh = note.last, 0, 0
@@ -1397,16 +1468,16 @@ function PF.note_tick()
 		note.notice = nt and type(nt.text) == "string" and nt.text ~= "" and nt or nil
 		if note.notice then
 			local id = math.floor(tonumber(note.notice.id) or 0)
-			local seen = tonumber(Config.ReadString(K.CONFIG, "notice_seen", "")) or 0
+			local seen = tonumber(Cfg.ReadString(K.CONFIG, "notice_seen", "")) or 0
 			if id > seen then
-				Config.WriteString(K.CONFIG, "notice_seen", string.format("%d", id))
+				Cfg.WriteString(K.CONFIG, "notice_seen", string.format("%d", id))
 				PF.notice_push(note.notice)
 				shown = shown + 1
 			end
 		end
 		if top > note.last then
 			note.last = top
-			Config.WriteString(K.CONFIG, "note_at", string.format("%.0f", top))
+			Cfg.WriteString(K.CONFIG, "note_at", string.format("%.0f", top))
 		end
 		if shown > 0 and ui.note:Get() and ui.note_sound:Get() then PF.play(ui.note_snd:Get()) end
 	end)
@@ -1817,7 +1888,7 @@ function PF.draw_form(x, w, h)
 	for _, lg in ipairs(K.LANGS) do
 		fx = fx + D.chip("cl" .. lg, lg:upper(), fx, y, PF.lang() == lg, function()
 			me.lang = lg
-			Config.WriteString(K.CONFIG, "lang", lg)
+			Cfg.WriteString(K.CONFIG, "lang", lg)
 		end) + 6
 	end
 	fx = col
@@ -1899,7 +1970,7 @@ function PF.draw_profile(x, w, h)
 	local fx = x
 	fx = fx + D.chip("pr_any", L("pf_anyone"), fx, y, mask == 31, function()
 		me.roles = 31
-		Config.WriteInt(K.CONFIG, "roles", 31)
+		Cfg.WriteInt(K.CONFIG, "roles", 31)
 	end) + 6
 	for p = 1, 5 do
 		local bit = 1 << (p - 1)
@@ -1907,7 +1978,7 @@ function PF.draw_profile(x, w, h)
 			local v = mask == 31 and bit or (mask ~ bit)
 			if v == 0 then v = 31 end
 			me.roles = v
-			Config.WriteInt(K.CONFIG, "roles", v)
+			Cfg.WriteInt(K.CONFIG, "roles", v)
 		end) + 6
 	end
 	y = y + 34
@@ -1919,7 +1990,7 @@ function PF.draw_profile(x, w, h)
 	for _, lg in ipairs(K.LANGS) do
 		fx = fx + D.chip("pl" .. lg, lg:upper(), fx, y, PF.lang() == lg, function()
 			me.lang = lg
-			Config.WriteString(K.CONFIG, "lang", lg)
+			Cfg.WriteString(K.CONFIG, "lang", lg)
 		end) + 6
 	end
 	y = y + 56
@@ -1931,7 +2002,7 @@ function PF.draw_profile(x, w, h)
 	D.button("off", L("pf_p_off"), x, y, D.size(fonts.b, 13, L("pf_p_off")) + 32, 34, function()
 		PF.close()
 		me.ok = false
-		Config.WriteInt(K.CONFIG, "ok", 0)
+		Cfg.WriteInt(K.CONFIG, "ok", 0)
 	end, "ghost")
 end
 
@@ -1944,7 +2015,7 @@ function PF.draw_consent(x, w, h)
 	for i, l in ipairs(lines) do D.text(fonts.r, 14, l, x + w / 2, cy + 40 + (i - 1) * 22, C.MUTED, "center") end
 	D.button("consent", L("pf_c_on"), x + (w - 180) / 2, cy + 60 + #lines * 22, 180, 42, function()
 		me.ok = true
-		Config.WriteInt(K.CONFIG, "ok", 1)
+		Cfg.WriteInt(K.CONFIG, "ok", 1)
 		pf.next_list, note.next = 0, 0
 		PF.ask_rank()
 	end)
@@ -1958,8 +2029,8 @@ function PF.draw_window(screen, s)
 	end
 	local W, H = K.W * s, K.H * s
 	if not win.x then
-		local sx = Config.ReadInt(K.CONFIG, "win_x", -1)
-		local sy = Config.ReadInt(K.CONFIG, "win_y", -1)
+		local sx = Cfg.ReadInt(K.CONFIG, "win_x", -1)
+		local sy = Cfg.ReadInt(K.CONFIG, "win_y", -1)
 		win.x = sx >= 0 and sx or (screen.x - W) / 2
 		win.y = sy >= 0 and sy or (screen.y - H) / 2
 	end
@@ -2060,8 +2131,8 @@ function PF.drag_tick()
 			win.y = win.drag.y + my - win.drag.my
 		else
 			win.drag = nil
-			Config.WriteInt(K.CONFIG, "win_x", math.floor(win.x))
-			Config.WriteInt(K.CONFIG, "win_y", math.floor(win.y))
+			Cfg.WriteInt(K.CONFIG, "win_x", math.floor(win.x))
+			Cfg.WriteInt(K.CONFIG, "win_y", math.floor(win.y))
 		end
 	end
 end
