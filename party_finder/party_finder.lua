@@ -343,6 +343,9 @@ local localization = qLocalization.new({
 		pf_mode_1 = "Ranked",
 		pf_mode_2 = "Turbo",
 		pf_mode_3 = "Single Draft",
+		pf_mode_4 = "Midway of Madness",
+		pf_coop = "co-op for four",
+		pf_coop_roles = "Roles do not matter in this mode",
 		pf_join = "Join",
 		pf_open_mine = "Open",
 		pf_rank_no = "not your rank",
@@ -384,7 +387,7 @@ local localization = qLocalization.new({
 		pf_f_lang = "Language",
 		pf_f_size = "Already in your party",
 		pf_mine_left = "%d min left",
-		pf_slots = "%d of 5",
+		pf_slots = "%d of %d",
 		pf_extend = "+10 min",
 		pf_close = "Close party",
 		pf_mine_hint = "Your party is on the list. Players join by themselves, you do not need to do anything.",
@@ -480,6 +483,9 @@ local localization = qLocalization.new({
 		pf_mode_1 = "Рейтинг",
 		pf_mode_2 = "Турбо",
 		pf_mode_3 = "Сингл драфт",
+		pf_mode_4 = "Балаган безумия",
+		pf_coop = "кооператив на четверых",
+		pf_coop_roles = "В этом режиме роли не важны",
 		pf_join = "Зайти",
 		pf_open_mine = "Открыть",
 		pf_rank_no = "не твой ранг",
@@ -521,7 +527,7 @@ local localization = qLocalization.new({
 		pf_f_lang = "Язык",
 		pf_f_size = "Уже в пати",
 		pf_mine_left = "Осталось %d мин",
-		pf_slots = "%d из 5",
+		pf_slots = "%d из %d",
 		pf_extend = "+10 мин",
 		pf_close = "Закрыть пати",
 		pf_mine_hint = "Пати висит в списке. Игроки заходят сами, тебе ничего жать не надо.",
@@ -592,7 +598,7 @@ local JSON = require("assets.JSON")
 
 local K = {
 	CONFIG = "party_finder",
-	VERSION = "1.0.1",
+	VERSION = "1.1.0",
 	URL = "https://bb-party.bravoyt11.workers.dev",
 	TG = "https://t.me/renvain",
 	EXTEND_LEFT = 120,
@@ -608,7 +614,9 @@ local K = {
 	MSG = 6,
 	SPREAD = { 1, 2, 99 },
 	LANGS = { "ru", "en" },
-	MODES = 4,
+	MODES = 5,
+	COOP = 4,
+	CAPS = { [4] = 4 },
 	AV_STEP = 1,
 	AV_RETRY = 10,
 	AV_BATCH = 10,
@@ -1252,6 +1260,19 @@ function PF.role_list(mask, lower)
 	return table.concat(out, ", ")
 end
 
+function PF.cap(m)
+	return K.CAPS[math.floor(tonumber(m) or 0)] or 5
+end
+
+function PF.coop(m)
+	return math.floor(tonumber(m) or -1) == K.COOP
+end
+
+function PF.need(p, mine)
+	if PF.coop(p.mode) then return L("pf_coop") end
+	return string.format(L(mine and "pf_we" or "pf_they"), PF.role_list(p.roles, true))
+end
+
 function PF.mode_name(m)
 	m = math.floor(tonumber(m) or 0)
 	if m < 0 or m >= K.MODES then m = 0 end
@@ -1371,9 +1392,11 @@ function PF.create()
 	if me.paused then return PF.say("pf_err_paused") end
 	if pf.join then return PF.say("pf_err_busy") end
 	local lang = PF.lang()
-	PF.req("POST", "/party", { sid = sid, name = PF.name(), rank = me.rank or 0, mode = f.mode, roles = f.roles, lang = lang, spread = f.spread, auto = true, size = f.size }, function(data, code)
+	local roles = PF.coop(f.mode) and 31 or f.roles
+	local size = math.max(1, math.min(PF.cap(f.mode) - 1, f.size))
+	PF.req("POST", "/party", { sid = sid, name = PF.name(), rank = me.rank or 0, mode = f.mode, roles = roles, lang = lang, spread = f.spread, auto = true, size = size }, function(data, code)
 		if code ~= 200 or not data.token then return PF.err(code, data) end
-		pf.own = { id = data.id, token = data.token, ends = state.clock + K.TTL, size = f.size, mode = f.mode, roles = f.roles, lang = lang, members = { sid } }
+		pf.own = { id = data.id, token = data.token, ends = state.clock + K.TTL, size = size, mode = f.mode, roles = roles, lang = lang, members = { sid } }
 		pf.invited, pf.waiting, pf.log = {}, {}, {}
 		pf.next_host, pf.next_list = 0, 0
 		PF.save()
@@ -1425,7 +1448,7 @@ function PF.note_push(p)
 	if lang ~= "" then line = line .. " · " .. lang end
 	table.insert(note.list, 1, {
 		key = key, at = state.clock, id = p.id, rank = tonumber(p.rank) or 0, name = tostring(p.name or "?"),
-		line = line, need = string.format(L("pf_they"), PF.role_list(p.roles, true)), fits = PF.fits(p),
+		line = line, need = PF.need(p), fits = PF.fits(p),
 	})
 	state.anim[key .. "a"], state.anim[key .. "y"] = 0, 0
 	while #note.list > K.NOTE_STACK do table.remove(note.list) end
@@ -1436,7 +1459,7 @@ function PF.note_tick()
 	if state.clock < note.next then return end
 	note.next = state.clock + (note.poll or K.NOTE)
 	if PF.ok() then PF.ask_rank() end
-	PF.req("GET", "/latest?v=" .. K.VERSION, nil, function(data, code)
+	PF.req("GET", "/latest?v=" .. K.VERSION .. "&modes=" .. K.MODES, nil, function(data, code)
 		if code ~= 200 then return end
 		local poll = tonumber(data.poll)
 		if poll then note.poll = math.max(K.NOTE_MIN, math.min(K.NOTE_MAX, poll)) end
@@ -1495,7 +1518,7 @@ function PF.tick()
 	end
 	if open and win.tab == "find" and now >= pf.next_list then
 		pf.next_list = now + K.LIST
-		PF.req("GET", "/parties", nil, function(data, code)
+		PF.req("GET", "/parties?modes=" .. K.MODES, nil, function(data, code)
 			if code ~= 200 then
 				pf.offline = true
 				return
@@ -1531,7 +1554,7 @@ function PF.tick()
 				local left = tonumber(data.party.expires) and tonumber(data.now) and (tonumber(data.party.expires) - tonumber(data.now))
 				if left then own.ends = state.clock + left end
 			end
-			if (own.size or 1) >= 5 then return PF.close("pf_closed_full") end
+			if (own.size or 1) >= PF.cap(own.mode) then return PF.close("pf_closed_full") end
 			for _, j in ipairs(type(data.joins) == "table" and data.joins or {}) do
 				if type(j) == "table" and j.status == "wait" and not pf.invited[j.id] then
 					pf.invited[j.id] = true
@@ -1621,7 +1644,7 @@ function PF.rows()
 				local ok = true
 				if f.rank and not PF.fits(p) then ok = false end
 				if f.role and (math.floor(tonumber(p.roles) or 31) & PF.roles()) == 0 then ok = false end
-				if f.full and size >= 5 then ok = false end
+				if f.full and size >= PF.cap(p.mode) then ok = false end
 				if f.mode and math.floor(tonumber(p.mode) or -1) ~= f.mode then ok = false end
 				if f.lang and p.lang ~= f.lang then ok = false end
 				if ok then rows[#rows + 1] = p end
@@ -1749,18 +1772,21 @@ function PF.draw_find(x, w, h)
 	fx = fx + D.chip("frank", L("pf_f_rank"), fx, fy, f.rank, function() f.rank = not f.rank PF.save_filters() end) + 6
 	fx = fx + D.chip("frole", L("pf_f_role"), fx, fy, f.role, function() f.role = not f.role PF.save_filters() end) + 6
 	D.chip("ffull", L("pf_f_full"), fx, fy, f.full, function() f.full = not f.full PF.save_filters() end)
+	local lx = x + w
+	for li = #K.LANGS, 1, -1 do
+		local lg = K.LANGS[li]
+		lx = lx - (D.size(fonts.m, 12, lg:upper()) + 22)
+		D.chip("fl" .. lg, lg:upper(), lx, fy, f.lang == lg, function()
+			f.lang = f.lang ~= lg and lg or nil
+			PF.save_filters()
+		end)
+		lx = lx - 6
+	end
 	fx, fy = x, 98
 	fx = fx + D.chip("fm_all", L("pf_f_all"), fx, fy, f.mode == nil, function() f.mode = nil PF.save_filters() end) + 6
 	for m = 0, K.MODES - 1 do
 		fx = fx + D.chip("fm" .. m, L("pf_mode_" .. m), fx, fy, f.mode == m, function()
 			f.mode = f.mode ~= m and m or nil
-			PF.save_filters()
-		end) + 6
-	end
-	fx = fx + 12
-	for _, lg in ipairs(K.LANGS) do
-		fx = fx + D.chip("fl" .. lg, lg:upper(), fx, fy, f.lang == lg, function()
-			f.lang = f.lang ~= lg and lg or nil
 			PF.save_filters()
 		end) + 6
 	end
@@ -1814,7 +1840,8 @@ function PF.draw_row(p, x, y, w, live)
 	local rh = K.ROW - 6
 	local mine = p.mine
 	local fits = mine or PF.fits(p)
-	local size = math.max(1, math.min(5, math.floor(tonumber(p.size) or 1)))
+	local cap = PF.cap(p.mode)
+	local size = math.max(1, math.min(cap, math.floor(tonumber(p.size) or 1)))
 	local hot = live and D.hov("row" .. p.id, x, y, w, rh) or 0
 	D.rect(x, y, w, rh, mine and C.ACC_SOFT or C.ROW, 8, mine and 0.55 or (0.55 + hot * 0.45))
 	local a = fits and 1 or 0.45
@@ -1829,16 +1856,16 @@ function PF.draw_row(p, x, y, w, live)
 		D.text(fonts.m, 11, L("pf_yours"), tx + nw + 8, y + 12, C.ACC_TEXT)
 	end
 	D.medal(tx - 2, y + 29, 18, p.rank)
-	local info = PF.rank_label(p.rank) .. " · " .. PF.mode_name(p.mode) .. " · " .. tostring(p.lang or ""):upper() .. " · " .. string.format(L(mine and "pf_we" or "pf_they"), PF.role_list(p.roles, true))
+	local info = PF.rank_label(p.rank) .. " · " .. PF.mode_name(p.mode) .. " · " .. tostring(p.lang or ""):upper() .. " · " .. PF.need(p, mine)
 	D.text(fonts.r, 12, D.fit(fonts.r, 12, info, right - tx - 22), tx + 20, y + 31, C.MUTED, nil, a)
-	local sx = x + w - 196
-	for k = 1, 5 do
+	local sx = x + w - 196 + (5 - cap) * 13
+	for k = 1, cap do
 		D.rect(sx + (k - 1) * 13, y + rh / 2 - 5, 10, 10, k <= size and C.ACC or C.CHIP, 3, k <= size and a or 1)
 	end
 	local bx = x + w - 104
 	if mine then
 		D.button("rowopen" .. p.id, L("pf_open_mine"), bx, y + rh / 2 - 16, 92, 32, live and function() win.tab = "mine" end or nil, "ghost")
-	elseif size >= 5 then
+	elseif size >= cap then
 		D.mid(fonts.m, 12, L("pf_full"), x + w - 14, y + rh / 2, C.DIM, "right")
 	elseif not fits then
 		D.mid(fonts.m, 12, L("pf_rank_no"), x + w - 14, y + rh / 2, C.DIM, "right")
@@ -1859,18 +1886,28 @@ function PF.draw_form(x, w, h)
 	label("pf_f_mode")
 	local fx = x
 	for m = 0, K.MODES - 1 do
-		fx = fx + D.chip("cm" .. m, L("pf_mode_" .. m), fx, y, f.mode == m, function() f.mode = m end) + 6
+		fx = fx + D.chip("cm" .. m, L("pf_mode_" .. m), fx, y, f.mode == m, function()
+			f.mode = m
+			if PF.coop(m) then f.spread = 2 end
+		end) + 6
 	end
 	y = y + 44
+	local coop = PF.coop(f.mode)
+	local cap = PF.cap(f.mode)
+	if f.size >= cap then f.size = cap - 1 end
 	label("pf_f_roles")
 	fx = x
-	fx = fx + D.chip("cr_any", L("pf_anyone"), fx, y, f.roles == 31, function() f.roles = 31 end) + 6
-	for p = 1, 5 do
-		local bit = 1 << (p - 1)
-		fx = fx + D.chip("cr" .. p, L("pf_role_" .. p), fx, y, f.roles ~= 31 and f.roles & bit ~= 0, function()
-			f.roles = f.roles == 31 and bit or (f.roles ~ bit)
-			if f.roles == 0 then f.roles = 31 end
-		end) + 6
+	if coop then
+		D.mid(fonts.r, 13, L("pf_coop_roles"), x, y + 14, C.DIM)
+	else
+		fx = fx + D.chip("cr_any", L("pf_anyone"), fx, y, f.roles == 31, function() f.roles = 31 end) + 6
+		for p = 1, 5 do
+			local bit = 1 << (p - 1)
+			fx = fx + D.chip("cr" .. p, L("pf_role_" .. p), fx, y, f.roles ~= 31 and f.roles & bit ~= 0, function()
+				f.roles = f.roles == 31 and bit or (f.roles ~ bit)
+				if f.roles == 0 then f.roles = 31 end
+			end) + 6
+		end
 	end
 	y = y + 44
 	label("pf_f_spread")
@@ -1892,7 +1929,7 @@ function PF.draw_form(x, w, h)
 		end) + 6
 	end
 	fx = col
-	for n = 1, 4 do
+	for n = 1, cap - 1 do
 		fx = fx + D.chip("cz" .. n, tostring(n), fx, y, f.size == n, function() f.size = n end) + 6
 	end
 	y = y + 56
@@ -1915,10 +1952,11 @@ function PF.draw_mine(x, w, h)
 		return
 	end
 	local members = own.members or { PF.sid() }
+	local cap = PF.cap(own.mode)
 	local size = math.max(own.size or 1, #members)
 	local y = 64
 	D.rect(x, y, w, 132, C.ROW, 10, 0.6)
-	for k = 1, 5 do
+	for k = 1, cap do
 		local cx = x + 52 + (k - 1) * 74
 		if k <= size then
 			local sid = members[k]
@@ -1928,11 +1966,11 @@ function PF.draw_mine(x, w, h)
 			D.glyph(K.G_PLUS, 12, cx, y + 46, C.DIM)
 		end
 	end
-	D.text(fonts.b, 14, string.format(L("pf_slots"), math.min(5, size)), x + 418, y + 28, C.TEXT)
+	D.text(fonts.b, 14, string.format(L("pf_slots"), math.min(cap, size), cap), x + 418, y + 28, C.TEXT)
 	local left = math.max(0, math.ceil((own.ends - state.clock) / 60))
 	D.glyph(K.G_CLOCK, 11, x + 424, y + 58, C.MUTED)
 	D.text(fonts.r, 12, string.format(L("pf_mine_left"), left), x + 436, y + 50, C.MUTED)
-	local info = PF.mode_name(own.mode) .. " · " .. tostring(own.lang or ""):upper() .. " · " .. string.format(L("pf_we"), PF.role_list(own.roles, true))
+	local info = PF.mode_name(own.mode) .. " · " .. tostring(own.lang or ""):upper() .. " · " .. PF.need(own, true)
 	D.text(fonts.r, 13, D.fit(fonts.r, 13, info, w - 40), x + 20, y + 98, C.SOFT)
 	y = y + 148
 	D.button("extend", L("pf_extend"), x, y, 120, 36, PF.extend, "ghost")

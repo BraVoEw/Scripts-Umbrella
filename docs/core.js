@@ -73,7 +73,7 @@
     },
     {
       key: "party-finder", name: "Party Finder", file: "party_finder.lua", folder: "party_finder",
-      ver: "1.0.1", date: "2026-12-04T09:30:00Z", first: "2026-12-01T16:30:00Z",
+      ver: "1.1.0", date: "2026-12-04T12:00:00Z", first: "2026-12-01T16:30:00Z",
       color: ["#7f77dd", "#6a62cc"], tags: ["party"],
       image: "pf-window.png", poster: "pf-window.png", focus: "0% 0%", shots: ["pf-window.png"],
       ru: {
@@ -82,7 +82,7 @@
         top: ["Список открытых пати с рангом, режимом и ролями", "Своя пати в пару кликов, игроки заходят сами", "Уведомление, когда появилась пати под твой ранг"],
         desc: "Ищет пати среди игроков, у которых стоит скрипт. Нажал «Зайти», инвайт приходит и принимается сам. Можно создать свою пати, и игроки будут заходить в нее без твоего участия.",
         groups: [
-          ["Поиск", ["Открытые пати: ник, ранг, режим, язык, кого ищут", "Фильтры: мой ранг, нужна моя роль, скрыть полные", "Режим и язык RU или EN", "Сколько игроков со скриптом сейчас онлайн"]],
+          ["Поиск", ["Открытые пати: ник, ранг, режим, язык, кого ищут", "Фильтры: мой ранг, нужна моя роль, скрыть полные", "Все режимы, включая «Балаган безумия» на четверых", "Сколько игроков со скриптом сейчас онлайн"]],
           ["Своя пати", ["Режим, кого ищешь и кого пускать по рангу", "Сколько вас уже в пати", "Скрипт сам шлет инвайт тем, кто заходит", "Сама продлевается, пока ты в меню"]],
           ["Остальное", ["Уведомления о новых пати и объявлениях", "Звук, время и сторона уведомлений", "Свой цвет и размер окна", "Русский и английский"]]
         ]
@@ -93,7 +93,7 @@
         top: ["Open parties with rank, mode and roles", "Your own party in a couple of clicks, players join by themselves", "An alert when a party for your rank shows up"],
         desc: "Finds a party among players who have the script. Hit Join, the invite comes and accepts itself. Create your own party and players join it without you doing anything.",
         groups: [
-          ["Search", ["Open parties: nickname, rank, mode, language, who they need", "Filters: my rank, needs my role, hide full", "Mode and language RU or EN", "How many players with the script are online now"]],
+          ["Search", ["Open parties: nickname, rank, mode, language, who they need", "Filters: my rank, needs my role, hide full", "Every mode, Midway of Madness for four included", "How many players with the script are online now"]],
           ["Your party", ["Mode, who you need and who can join by rank", "How many of you are already in the party", "The script sends the invite to whoever joins", "Stays open while you are in the menu"]],
           ["Other", ["Alerts about new parties and notices", "Sound, time and screen side of the alerts", "Your own window color and size", "Russian and English"]]
         ]
