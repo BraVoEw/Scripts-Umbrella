@@ -43,6 +43,14 @@ WARDS = {"item_ward_observer", "item_ward_sentry"}
 STACKS = {"item_tango", "item_clarity", "item_flask", "item_enchanted_mango", "item_ward_observer", "item_ward_sentry",
           "item_blood_grenade", "item_dust"}
 VISION_ITEMS = ("item_dust", "item_ward_sentry", "item_ward_observer")
+COUNTER_ITEMS = ("item_black_king_bar", "item_monkey_king_bar", "item_silver_edge", "item_spirit_vessel", "item_nullifier",
+                 "item_diffusal_blade", "item_orchid", "item_bloodthorn", "item_sheepstick", "item_abyssal_blade", "item_pipe",
+                 "item_lotus_orb", "item_heavens_halberd", "item_ghost", "item_force_staff", "item_glimmer_cape", "item_cyclone",
+                 "item_skadi", "item_shivas_guard", "item_blade_mail", "item_sphere", "item_manta", "item_mage_slayer",
+                 "item_crimson_guard", "item_assault", "item_gem", "item_disperser", "item_harpoon", "item_rod_of_atos",
+                 "item_aeon_disk", "item_butterfly", "item_solar_crest", "item_wind_waker", "item_crellas_crozier",
+                 "item_skypiercer", "item_caduceus")
+LIFT_ITEMS = VISION_ITEMS + COUNTER_ITEMS
 VISION_Z = 3.0
 VISION_MIN = 15
 VISION_LIFT = 1.3
@@ -54,6 +62,10 @@ OD_API = "https://api.opendota.com/api/"
 OD_MIN_GAMES = 10
 OD_NEW_SHARE = 0.15
 OD_SKILL_GAMES = 300
+NEUTRAL_MIN = 25
+NEUTRAL_TOP = 4
+ENH_TOP = 2
+NEUTRAL_DAYS = 21
 FULL_CRON = "0 3 * * 1,4"
 SIT_MAX = 12
 BUY_SHARE = 0.02
@@ -158,6 +170,53 @@ def vs_line(data):
         if v:
             out.append("%d:%d" % (h2, v))
     return ",".join(out)
+
+
+def syn_query(hero_id, weeks):
+    parts = []
+    for j, w in enumerate(weeks):
+        parts.append("w%d: heroVsHeroMatchup(heroId: %d, week: %d, bracketBasicIds: [%s], take: 200) "
+                     "{ advantage { with { heroId2 matchCount winCount winRateHeroId1 winRateHeroId2 } } }" % (j, hero_id, w, MU_BRACKETS))
+    return "{ heroStats { " + " ".join(parts) + " } }"
+
+
+def syn_line(hero_id, data):
+    pairs = {}
+    for week in data:
+        for adv in week or []:
+            for r in adv.get("with") or []:
+                g, h2 = r.get("matchCount") or 0, r.get("heroId2")
+                if g <= 0 or not h2 or h2 <= hero_id:
+                    continue
+                d = logit(float(r.get("winRateHeroId1") or 0.5)) + logit(float(r.get("winRateHeroId2") or 0.5))
+                e = 1 / (1 + math.exp(-d))
+                p = pairs.setdefault(h2, [0, 0, 0.0])
+                p[0] += g
+                p[1] += r.get("winCount") or 0
+                p[2] += e * g
+    out = []
+    for h2, (g, w, eg) in sorted(pairs.items()):
+        e = eg / g
+        v = int(round((logit((w + MU_PRIOR * e) / (g + MU_PRIOR)) - logit(e)) * 1000))
+        if v:
+            out.append("%d:%d" % (h2, v))
+    return ",".join(out)
+
+
+def hero_syn(hero_id, week_ts, cache):
+    sfile = os.path.join(cache, "syn_%d.json" % hero_id) if cache else ""
+    if sfile and os.path.exists(sfile):
+        with open(sfile, encoding="utf-8") as f:
+            cached = json.load(f)
+        if cached.get("weeks") == week_ts and cached.get("brackets") == MU_BRACKETS:
+            return cached["data"]
+    d = gql(syn_query(hero_id, week_ts))["heroStats"]
+    data = [(d.get("w%d" % j) or {}).get("advantage") for j in range(len(week_ts))]
+    if sfile:
+        with open(sfile, "w", encoding="utf-8") as f:
+            json.dump({"weeks": week_ts, "brackets": MU_BRACKETS, "data": data}, f)
+    time.sleep(0.4)
+    return data
 
 
 def hero_wr(data):
@@ -466,7 +525,7 @@ def game_heroes(heroes):
                     and d.get("AbilityType") != "ABILITY_TYPE_ULTIMATE":
                 learn.append(aid)
         if len(skills) >= 3 and len(talents) == 8:
-            out[h["id"]] = {"abilities": skills, "talents": talents, "learn": learn}
+            out[h["id"]] = {"abilities": skills, "talents": talents, "learn": learn, "attr": str(node.get("AttributePrimary") or "")}
             ab.update(seen)
         else:
             print("game hero skipped", h["shortName"], len(skills), len(talents), flush=True)
@@ -474,6 +533,59 @@ def game_heroes(heroes):
         print("game heroes look broken", len(out), flush=True)
         return None
     return out, ab
+
+
+def neutral_tiers():
+    node = (kv_parse(fetch_text(GAME_FILES + "neutral_items.txt") or "").get("neutral_items") or {}).get("neutral_tiers") or {}
+    out = {}
+    for t, tn in node.items():
+        if not str(t).isdigit() or not isinstance(tn, dict):
+            continue
+        for pool in (tn.get("item_pools") or {}).values():
+            for name in (pool.get("items") or {}) if isinstance(pool, dict) else ():
+                out[name] = int(t)
+    return out
+
+
+def od_neutrals(since, until):
+    cut = " AND m.start_time < %d" % until if until else ""
+    return od_explorer(
+        "WITH g AS (SELECT p.hero_id, p.neutral_item_history h, ((p.player_slot < 128) = m.radiant_win) w FROM player_matches p "
+        "JOIN matches m USING(match_id) WHERE m.start_time >= %d%s AND p.neutral_item_history IS NOT NULL) "
+        "SELECT g.hero_id, x->>'item_neutral' item, x->>'item_neutral_enhancement' enh, count(*) n, "
+        "sum(CASE WHEN g.w THEN 1 ELSE 0 END) wins FROM g, unnest(g.h) x GROUP BY 1, 2, 3" % (since, cut))
+
+
+def neutral_lines(rows, tiers, groups):
+    def blank():
+        return collections.defaultdict(lambda: [collections.Counter(), collections.Counter(), 0])
+    by_hero, by_group = collections.defaultdict(blank), collections.defaultdict(blank)
+    for r in rows or []:
+        name = "item_" + str(r.get("item") or "")
+        t, hid, n = tiers.get(name), r.get("hero_id"), int(r.get("n") or 0)
+        if not t or not n or hid not in groups:
+            continue
+        enh = r.get("enh")
+        for box in (by_hero[hid][t], by_group[groups[hid]][t]):
+            box[0][name] += n
+            if enh:
+                box[1]["item_" + enh] += n
+            box[2] += n
+    out = []
+    for hid in sorted(groups):
+        node = {}
+        for t in sorted(set(tiers.values())):
+            box, fallback = by_hero[hid][t], 0
+            if box[2] < NEUTRAL_MIN:
+                box, fallback = by_group[groups[hid]][t], 1
+            if box[2] < NEUTRAL_MIN:
+                continue
+            top = [[k, round(100 * v / box[2])] for k, v in box[0].most_common(NEUTRAL_TOP)]
+            enh_total = sum(box[1].values()) or 1
+            node[str(t)] = {"i": top, "e": [[k, round(100 * v / enh_total)] for k, v in box[1].most_common(ENH_TOP)], "g": fallback}
+        if node:
+            out.append("N\t%d\t%s" % (hid, json.dumps(node, separators=(",", ":"))))
+    return out
 
 
 def od_explorer(sql):
@@ -748,7 +860,7 @@ def build_skills(hero, ab, mins, maxs, n, tiers):
 
 
 def vision_lines(matches, items):
-    ids = {items["by_name"][n]["id"]: n for n in VISION_ITEMS if n in items["by_name"] and "id" in items["by_name"][n]}
+    ids = {items["by_name"][n]["id"]: n for n in LIFT_ITEMS if n in items["by_name"] and "id" in items["by_name"][n]}
     rows = []
     for players in matches.values():
         if len(players) != 10:
@@ -769,7 +881,7 @@ def vision_lines(matches, items):
     for hero, pos, group, have, foes in rows:
         n = n_key[(hero, pos)]
         base_n[group] += 1
-        for it in VISION_ITEMS:
+        for it in LIFT_ITEMS:
             got = it in have
             if got:
                 base_c[(group, it)] += 1
@@ -781,7 +893,9 @@ def vision_lines(matches, items):
                 if got:
                     obs[(it, group, o)] += 1
     out = []
-    for it in VISION_ITEMS:
+    for it in LIFT_ITEMS:
+        if it not in ids.values():
+            continue
         for group in (1, 2):
             if not base_n[group]:
                 continue
@@ -1036,7 +1150,7 @@ def main():
             old = f.read().split("\n")
         if old and old[0].split("\t")[1:2] == [win["name"]]:
             prev = {int(x.split("\t", 1)[0]): x for x in old[1:] if x.split("\t", 1)[0].isdigit()}
-    lines, vs_lines, wr_parts = [], [], []
+    lines, vs_lines, wr_parts, syn_lines, n_groups = [], [], [], [], {}
     vision = {}
     try:
         wins = pos_stats(week_ts)
@@ -1096,6 +1210,8 @@ def main():
             print("new items from opendota", h["shortName"], ",".join(added), flush=True)
         if roles:
             lines.append("%d\t%s" % (h["id"], json.dumps(roles, ensure_ascii=False, separators=(",", ":"))))
+            main_pos = max(roles, key=lambda k: roles[k].get("n", 0))
+            n_groups[h["id"]] = "%s/%s" % (h.get("attr") or "?", "s" if int(main_pos) >= 4 else "c")
         try:
             vsd = hero_vs(h["id"], week_ts, args.cache)
             vs = vs_line(vsd)
@@ -1107,7 +1223,20 @@ def main():
             vs = ""
         if vs:
             vs_lines.append("V\t%d\t%s" % (h["id"], vs))
+        try:
+            syn = syn_line(h["id"], hero_syn(h["id"], week_ts, args.cache))
+        except Exception as e:
+            print("synergy failed", h["shortName"], e, flush=True)
+            syn = ""
+        if syn:
+            syn_lines.append("S\t%d\t%s" % (h["id"], syn))
         print("%3d/%d %s %s" % (i + 1, len(heroes), h["shortName"], " ".join("%s:%d/%d" % (k, v["n"], v.get("mg", 0)) for k, v in sorted(roles.items()))), flush=True)
+    n_lines = []
+    try:
+        n_lines = neutral_lines(od_neutrals(min(win["since"], now - NEUTRAL_DAYS * 86400), win["until"]), neutral_tiers(), n_groups)
+    except Exception as e:
+        print("neutrals failed", e, flush=True)
+    print("neutrals", len(n_lines), "heroes", flush=True)
     try:
         e_lines = vision_lines(vision, items)
     except Exception as e:
@@ -1116,11 +1245,11 @@ def main():
     print("vision", len(vision), "matches,", sum(1 for x in e_lines if x.split("\t")[4]), "lines with heroes", flush=True)
     head = "BB1\t%s\t%d\t%s" % (win["name"], now, ",".join(str(w) for w in week_ts))
     with open(args.out, "w", encoding="utf-8", newline="\n") as f:
-        f.write(head + "\n" + "\n".join(lines + vs_lines + (["W\t" + ",".join(wr_parts)] if wr_parts else []) + e_lines + (catalog_lines(game) if game else [])) + "\n")
+        f.write(head + "\n" + "\n".join(lines + vs_lines + syn_lines + n_lines + (["W\t" + ",".join(wr_parts)] if wr_parts else []) + e_lines + (catalog_lines(game) if game else [])) + "\n")
     if args.version_file:
         with open(args.version_file, "w", encoding="utf-8", newline="\n") as f:
             f.write("%s\t%d\n" % (win["name"], now))
-    print("wrote", args.out, len(lines), "heroes", len(vs_lines), "matchup rows", len(wr_parts), "win rates", os.path.getsize(args.out), "bytes")
+    print("wrote", args.out, len(lines), "heroes", len(vs_lines), "matchup rows", len(syn_lines), "synergy rows",len(wr_parts), "win rates", os.path.getsize(args.out), "bytes")
 
 
 if __name__ == "__main__":
