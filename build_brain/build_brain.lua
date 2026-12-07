@@ -353,6 +353,9 @@ local localization = qLocalization.new({
 		bb_shop_early = "EARLY GAME",
 		bb_shop_core = "CORE ITEMS",
 		bb_shop_sit = "ALSO BUILT",
+		bb_shop_neutral = "NEUTRALS, TIER %d",
+		bb_neutral_tip = "%d%% of players pick it",
+		bb_neutral_group = "data from similar heroes",
 		bb_shop_vs = "AGAINST ENEMIES",
 		bb_vs_brk = "strong passives, break them",
 		bb_vs_eva = "evasion, you need true strike",
@@ -455,7 +458,7 @@ local localization = qLocalization.new({
 		bb_h_queenofpain = "Blink and AoE magic, hard to catch",
 		bb_h_rattletrap = "Hookshot catches from afar, stuns and cogs",
 		bb_h_razor = "Steals your damage, lightning strikes back",
-		bb_h_riki = "Always invisible, backstabs, smoke silences",
+		bb_h_riki = "Goes invisible, backstabs, smoke silences",
 		bb_h_ringmaster = "Whip fears you, boxes allies to save them",
 		bb_h_rubick = "Steals your spells, lifts you up",
 		bb_h_sand_king = "AoE stun, invisible inside his sandstorm",
@@ -477,7 +480,7 @@ local localization = qLocalization.new({
 		bb_h_templar_assassin = "Barrier blocks damage, melds invisible, big hits",
 		bb_h_terrorblade = "Illusions and HP swap ult",
 		bb_h_tidehunter = "Huge stun ult, very tanky",
-		bb_h_tinker = "Missiles and laser, rearms everything, teleports",
+		bb_h_tinker = "Laser blinds your attacks, turrets push, rearms everything",
 		bb_h_tiny = "Tosses and stuns, huge damage",
 		bb_h_treant = "Invisible in trees, heals with armor, ult holds everyone",
 		bb_h_troll_warlord = "Can't die in ult, attacks very fast",
@@ -503,6 +506,7 @@ local localization = qLocalization.new({
 		bb_it_bloodstone = "Bloodstone: heals from spells",
 		bb_it_bloodthorn = "Bloodthorn: silence and extra damage from attacks",
 		bb_it_butterfly = "Butterfly: evades attacks",
+		bb_it_caduceus = "Caduceus: pushes himself away",
 		bb_it_cyclone = "Eul's: lifts himself and dispels",
 		bb_it_dagon = "Dagon: magic burst",
 		bb_it_desolator = "Desolator: reduces armor",
@@ -524,11 +528,13 @@ local localization = qLocalization.new({
 		bb_it_nullifier = "Nullifier: removes your saves",
 		bb_it_orchid = "Orchid: silences you",
 		bb_it_refresher = "Refresher: two ults in a row",
+		bb_it_ristuls_devotion = "Ristul's Devotion: lifesteal aura for his team",
 		bb_it_rod_of_atos = "Rod of Atos: roots you",
 		bb_it_satanic = "Satanic: heals hard from hits",
 		bb_it_shadow_amulet = "Shadow Amulet: hides invisible",
 		bb_it_sheepstick = "Scythe of Vyse: hexes you",
 		bb_it_silver_edge = "Silver Edge: invisibility and break",
+		bb_it_skypiercer = "Skypiercer: disarms you and evades",
 		bb_it_sphere = "Linken's: blocks a targeted spell",
 		bb_it_wind_waker = "Wind Waker: flies away from damage",
 		bb_how_abyssal_blade = "stuns even through BKB",
@@ -585,6 +591,8 @@ local localization = qLocalization.new({
 		bb_pick_title = "Who to pick (%s)",
 		bb_pick_vs = "strong against %s",
 		bb_pick_meta = "meta pick, %d%% wins in this role",
+		bb_pick_with = "good with %s",
+		bb_pick_weak = "weak vs %s",
 		bb_pk_pick = "Pick",
 		bb_mate_title = "For teammates",
 		bb_mate_free = "open role",
@@ -648,8 +656,12 @@ local localization = qLocalization.new({
 		bb_news_head = "Build Brain %s",
 		bb_news_title = "What's new",
 		bb_news_sub = "The main things in this version",
-		bb_news_30 = "The window is simpler: the Party and Support tabs are gone",
-		bb_news_31 = "Draft, build, fight, team tabs and auto-buy work as before",
+		bb_news_40 = "Updated for 7.42: new items, Tinker and Riki reworks",
+		bb_news_41 = "Hero picks look at your team too: combos and missing stuns",
+		bb_news_42 = "Every pick shows who it's good with and who it's weak against",
+		bb_news_43 = "Builds change with enemy picks: up to 3 counter items",
+		bb_news_44 = "Shop tells which neutral item and enhancement to take",
+		bb_news_45 = "Auto-buy keeps a TP in the slot and reacts faster",
 		bb_news_tg = "Telegram channel",
 		bb_news_ok = "Got it",
 		bb_news_note = "News, test builds and giveaways go there first",
@@ -864,6 +876,9 @@ local localization = qLocalization.new({
 		bb_shop_early = "РАННЯЯ ИГРА",
 		bb_shop_core = "ОСНОВНЫЕ ПРЕДМЕТЫ",
 		bb_shop_sit = "ЕЩЁ БЕРУТ",
+		bb_shop_neutral = "НЕЙТРАЛКИ, УРОВЕНЬ %d",
+		bb_neutral_tip = "берут %d%% игроков",
+		bb_neutral_group = "по похожим героям",
 		bb_shop_vs = "ПРОТИВ ВРАГОВ",
 		bb_vs_brk = "сильные пассивки, их надо отключать",
 		bb_vs_eva = "уклонение, нужна точность по атаке",
@@ -966,7 +981,7 @@ local localization = qLocalization.new({
 		bb_h_queenofpain = "Блинк и магия по площади, трудно поймать",
 		bb_h_rattletrap = "Хук ловит издалека, станы и клетка",
 		bb_h_razor = "Крадёт твой урон, молнии бьют в ответ",
-		bb_h_riki = "Постоянно в инвизе, бьёт в спину, дым сайленсит",
+		bb_h_riki = "Уходит в инвиз, бьёт в спину, дым сайленсит",
 		bb_h_ringmaster = "Кнут пугает, прячет союзников в ящик",
 		bb_h_rubick = "Крадёт ваши заклинания, подбрасывает",
 		bb_h_sand_king = "Стан по площади, в своей буре невидим",
@@ -988,7 +1003,7 @@ local localization = qLocalization.new({
 		bb_h_templar_assassin = "Барьер блокирует урон, прячется в инвиз, мощный удар",
 		bb_h_terrorblade = "Иллюзии и обмен HP ультой",
 		bb_h_tidehunter = "Огромная ульта-стан, очень толстый",
-		bb_h_tinker = "Ракеты и лазер, всё перезаряжает, телепортируется",
+		bb_h_tinker = "Лазер ослепляет атаки, турели отталкивают, всё перезаряжает",
 		bb_h_tiny = "Подбрасывает и станит, огромный урон",
 		bb_h_treant = "Невидим в лесу, лечит бронёй, ульта держит всех",
 		bb_h_troll_warlord = "Не умирает в ульте, очень быстро бьёт",
@@ -1014,6 +1029,7 @@ local localization = qLocalization.new({
 		bb_it_bloodstone = "Бладстоун: лечится от заклинаний",
 		bb_it_bloodthorn = "Бладторн: сайленс и доп урон от атак",
 		bb_it_butterfly = "Бабочка: уклоняется от атак",
+		bb_it_caduceus = "Кадуцей: отталкивается и убегает",
 		bb_it_cyclone = "Еул: подкидывает себя и снимает контроль",
 		bb_it_dagon = "Дагон: взрыв магией",
 		bb_it_desolator = "Дезолятор: снижает броню",
@@ -1035,11 +1051,13 @@ local localization = qLocalization.new({
 		bb_it_nullifier = "Нуллифаер: снимает твои сейвы",
 		bb_it_orchid = "Орчид: сайленсит",
 		bb_it_refresher = "Рефрешер: две ульты подряд",
+		bb_it_ristuls_devotion = "Ристул: аура вампиризма на команду",
 		bb_it_rod_of_atos = "Атос: держит тебя на месте",
 		bb_it_satanic = "Сатаник: сильно лечится с ударов",
 		bb_it_shadow_amulet = "Шадоу Амулет: прячется в невидимость",
 		bb_it_sheepstick = "Хекс: превращает тебя в зверька",
 		bb_it_silver_edge = "Сильвер Эдж: невидимость и выключает пассивки",
+		bb_it_skypiercer = "Скайпирсер: обезоруживает и уклоняется",
 		bb_it_sphere = "Линка: блокирует заклинание в одну цель",
 		bb_it_wind_waker = "Винд Вейкер: улетает от урона",
 		bb_how_abyssal_blade = "станит даже через BKB",
@@ -1096,6 +1114,8 @@ local localization = qLocalization.new({
 		bb_pick_title = "Кого пикнуть (%s)",
 		bb_pick_vs = "силён против: %s",
 		bb_pick_meta = "мета, %d%% побед на этой роли",
+		bb_pick_with = "хорош с: %s",
+		bb_pick_weak = "слаб против: %s",
 		bb_pk_pick = "Пикнуть",
 		bb_mate_title = "Тиммейтам",
 		bb_mate_free = "свободная роль",
@@ -1159,8 +1179,12 @@ local localization = qLocalization.new({
 		bb_news_head = "Build Brain %s",
 		bb_news_title = "Что нового",
 		bb_news_sub = "Главное в этой версии",
-		bb_news_30 = "Окно стало проще: вкладок «Пати» и «Поддержка» больше нет",
-		bb_news_31 = "Драфт, сборка, бой, команда и автобай работают как раньше",
+		bb_news_40 = "Под 7.42: новые предметы, переделанные Тинкер и Рики",
+		bb_news_41 = "Подбор смотрит и на твою команду: связки и нехватку контроля",
+		bb_news_42 = "У каждого героя видно, с кем он хорош и против кого слаб",
+		bb_news_43 = "Сборка меняется под пики врага: до 3 контр-предметов",
+		bb_news_44 = "В магазине видно, какую нейтралку и эффект брать",
+		bb_news_45 = "Автобай держит TP в слоте и реагирует быстрее",
 		bb_news_tg = "Telegram канал",
 		bb_news_ok = "Понятно",
 		bb_news_note = "Новости, тестовые версии и розыгрыши сначала там",
@@ -1464,6 +1488,7 @@ local K = {
 		"https://cdn.jsdelivr.net/gh/BraVoEw/Scripts-Umbrella@%s/%s",
 	},
 	SZ_CHECK = 3600,
+	SZ_RETRY = 300,
 	PT_ITEMS = { ["Aghanim's Shard"] = "item_aghanims_shard", ["Aghanim's Blessing"] = "item_ultimate_scepter_2" },
 	RN_POS = { 2, 1, 3, 4, 5 },
 	CORE_SHARE = 0.3,
@@ -1497,14 +1522,17 @@ local K = {
 	START_MAX = 5,
 	GPM_DEFAULT = { 600, 620, 520, 380, 320 },
 	IDENTIFIER = "build_brain",
-	VERSION = "2.6.2",
-	NEWS_VER = "2.5.0",
+	VERSION = "2.7.0",
+	NEWS_VER = "2.7.0",
 	STYLES = { { 255, 90, 44, 0 }, { 242, 242, 242, 0 }, { 217, 180, 95, 0 }, { 229, 72, 77, 1 }, { 56, 189, 248, 0, "night" }, { 214, 84, 16, 1, "paper" } },
 	LINKS = { tg = "https://t.me/+JYe25eMFs7tkYjky" },
-	NEWS = { "bb_news_30", "bb_news_31" },
+	NEWS = { "bb_news_40", "bb_news_41", "bb_news_42", "bb_news_43", "bb_news_44", "bb_news_45" },
 	NEWS_W = 420,
 	CHAT_BAN_TTL = 900,
 	VISION = { "item_dust", "item_ward_sentry", "item_ward_observer" },
+	VISION_SET = { item_dust = true, item_ward_sentry = true, item_ward_observer = true },
+	LIFT_MIN = 140,
+	LIFT_FAST = 200,
 	FIGHT_TABS = { { "death", "bb_fight_death" }, { "match", "bb_fight_match" } },
 	RECAP_WIN = 15,
 	RECAP_MAX = 400,
@@ -1512,6 +1540,10 @@ local K = {
 	META_GAMES = 200,
 	PK_SEL = 8,
 	MATE_HEROES = 3,
+	SYN_W = 1,
+	NO_CTL = 0.08,
+	WEAK_VS = -0.06,
+	SYN_SHOW = 0.04,
 	META_W = 0.5,
 	TAL_REACH = { 0.92, 0.74, 0.44 },
 	SUGGEST = "suggest_hero_pick %s 0",
@@ -1529,7 +1561,11 @@ local K = {
 	AB_WAIT = 1.5,
 	AB_GAP = 0.3,
 	AB_JIT = 0.4,
-	AB_HOLD = 30,
+	AB_HOLD = 15,
+	AB_TP_FROM = 60,
+	AB_TP_WAIT = 5,
+	TP = "item_tpscroll",
+	TP_SLOT = 15,
 	AB_FAIL = 30,
 	AB_SOLD = 0.4,
 	AB_USED = { item_branches = true },
@@ -1597,7 +1633,7 @@ local K = {
 	SKIP = {
 		item_tpscroll = true, item_ward_observer = true, item_ward_sentry = true, item_ward_dispenser = true,
 		item_smoke_of_deceit = true, item_clarity = true, item_flask = true, item_enchanted_mango = true,
-		item_dust = true, item_tome_of_knowledge = true, item_blood_grenade = true, item_faerie_fire = true,
+		item_dust = true, item_blood_grenade = true, item_faerie_fire = true,
 	},
 	BOOTS = {
 		item_boots = true, item_phase_boots = true, item_power_treads = true, item_tranquil_boots = true,
@@ -1648,7 +1684,10 @@ local K = {
 	},
 	PASS_COST = 1500,
 	PASS_LATE = 600,
-	VS_ROUTE = 2,
+	VS_ROUTE = 3,
+	NEUTRAL_AT = { 0, 900, 1800, 3000 },
+	NEUTRAL_SOON = 30,
+	SWAP_SHARE = 0.35,
 	VS_BIG = 3000,
 	ITEM_COUNTERS = {
 		item_abyssal_blade = { "item_sphere", "item_lotus_orb", "item_aeon_disk" },
@@ -1658,6 +1697,7 @@ local K = {
 		item_bloodstone = { "item_spirit_vessel", "item_skadi", "item_crellas_crozier", "item_orb_of_corrosion" },
 		item_bloodthorn = { "item_manta", "item_lotus_orb", "item_black_king_bar" },
 		item_butterfly = { "item_monkey_king_bar" },
+		item_caduceus = { "item_sheepstick", "item_abyssal_blade", "item_harpoon" },
 		item_cyclone = { "item_sheepstick", "item_abyssal_blade" },
 		item_dagon = { "item_black_king_bar", "item_lotus_orb", "item_glimmer_cape", "item_pipe" },
 		item_desolator = { "item_ghost", "item_shivas_guard", "item_assault", "item_solar_crest" },
@@ -1679,11 +1719,13 @@ local K = {
 		item_nullifier = { "item_sphere", "item_lotus_orb" },
 		item_orchid = { "item_manta", "item_lotus_orb", "item_black_king_bar", "item_disperser" },
 		item_refresher = { "item_black_king_bar", "item_aeon_disk" },
+		item_ristuls_devotion = { "item_spirit_vessel", "item_skadi", "item_crellas_crozier", "item_shivas_guard" },
 		item_rod_of_atos = { "item_manta", "item_cyclone", "item_black_king_bar", "item_disperser" },
 		item_satanic = { "item_spirit_vessel", "item_skadi", "item_crellas_crozier", "item_heavens_halberd" },
 		item_shadow_amulet = { "item_dust", "item_ward_sentry" },
 		item_sheepstick = { "item_sphere", "item_lotus_orb", "item_black_king_bar" },
 		item_silver_edge = { "item_dust", "item_ward_sentry" },
+		item_skypiercer = { "item_black_king_bar", "item_monkey_king_bar", "item_lotus_orb" },
 		item_sphere = { "item_rod_of_atos", "item_force_staff", "item_orchid", "item_cyclone", "item_dagon", "item_harpoon" },
 		item_wind_waker = { "item_sheepstick", "item_abyssal_blade" },
 	},
@@ -1807,7 +1849,6 @@ local C = {
 	LOSE = Color(251, 113, 133),
 	MAGIC = Color(96, 165, 250),
 	PHYS = Color(251, 146, 60),
-	PURE = Color(245, 240, 230),
 	SEG = Color(255, 255, 255, 13),
 	SEG_ON = Color(255, 255, 255, 26),
 	BADGE = Color(0, 0, 0, 165),
@@ -1882,7 +1923,7 @@ local state = {
 	item_img = {},
 	img_budget = 0,
 	label_budget = 0,
-	sync = { busy = false, done = false },
+	sync = { busy = false, done = false, retry_at = 0 },
 	role_paths = {},
 	mixes = setmetatable({}, { __mode = "k" }),
 	points = {},
@@ -2402,8 +2443,42 @@ local function pair_vs(a, b)
 	return 0
 end
 
-local function draft_logit(ours, theirs)
+local SYN = {}
+
+function SYN.pair(a, b)
+	if not a or not b or a == b then return 0 end
+	local map = SYN.map()
+	if not map then return 0 end
+	if a > b then a, b = b, a end
+	return (map[a * 1024 + b] or 0) * K.SYN_W
+end
+
+function SYN.team(list)
 	local x = 0
+	for i = 1, #list do
+		for j = i + 1, #list do x = x + SYN.pair(list[i], list[j]) end
+	end
+	return x
+end
+
+function SYN.has(id, tag)
+	local unit = hero_unit(id)
+	local short = unit and unit:match("^npc_dota_hero_(.+)$") or ""
+	return (" " .. (K.FOE_TAGS[short] or "") .. " "):find(" " .. tag .. " ", 1, true) ~= nil
+end
+
+function SYN.need(id, ours)
+	if SYN.has(id, "ctl") then return 0 end
+	for _, a in ipairs(ours) do
+		if SYN.has(a, "ctl") then return 0 end
+	end
+	local left = 5 - #ours - 1
+	if left >= 3 then return 0 end
+	return left >= 1 and K.NO_CTL or K.NO_CTL * 2.5
+end
+
+local function draft_logit(ours, theirs)
+	local x = SYN.team(ours) - SYN.team(theirs)
 	for _, a in ipairs(ours) do x = x + base_logit(a) end
 	for _, b in ipairs(theirs) do x = x - base_logit(b) end
 	for _, a in ipairs(ours) do
@@ -2650,6 +2725,19 @@ local function sz_file()
 	state.sz_date = tonumber(state.sz_text:match("^BB1\t[^\t\n]+\t(%d+)") or "")
 	log("stratz builds loaded, patch " .. state.sz_patch)
 	return state.sz_text
+end
+
+function SYN.map()
+	if state.sz_syn then return state.sz_syn end
+	local text = sz_file()
+	if not text then return nil end
+	local map = {}
+	for a, row in text:gmatch("\nS\t(%d+)\t([^\n]+)") do
+		local base = tonumber(a) * 1024
+		for b, v in row:gmatch("(%d+):(%-?%d+)") do map[base + tonumber(b)] = tonumber(v) / 1000 end
+	end
+	state.sz_syn = map
+	return map
 end
 
 local function sz_load(id)
@@ -3184,6 +3272,27 @@ local function foe_counters(role, owned, mate)
 				threat(units, EDIT.who(units) .. ": " .. reason, reason, options({ item }), 1)
 			end
 		end
+		local names = {}
+		for item in pairs(vis) do
+			if not K.VISION_SET[item] then names[#names + 1] = item end
+		end
+		table.sort(names)
+		for _, item in ipairs(names) do
+			local row = vis[item][group]
+			local units, best = {}, 0
+			for _, unit in ipairs(row and foes or K.NONE) do
+				local lift = row.foes[hero_id(unit)]
+				if lift and lift >= K.LIFT_MIN then
+					units[#units + 1] = unit
+					best = math.max(best, lift)
+				end
+			end
+			if #units > 0 then
+				local reason = string.format(L("bb_vs_vision"), best / 100)
+				local hit = threat(units, EDIT.who(units) .. ": " .. reason, reason, options({ item }), 1)
+				if hit and best >= K.LIFT_FAST then hit.mass = true end
+			end
+		end
 	end
 	for r, rule in ipairs(K.RULES) do
 		local units = {}
@@ -3200,6 +3309,7 @@ local function foe_counters(role, owned, mate)
 	end
 	table.sort(rows, function(p, q)
 		if (p.live == true) ~= (q.live == true) then return p.live == true end
+		if (p.mass == true) ~= (q.mass == true) then return p.mass == true end
 		if #p.units ~= #q.units then return #p.units > #q.units end
 		return p.rank < q.rank
 	end)
@@ -3937,7 +4047,7 @@ local function route_adjust(route, owned, picks)
 		if step.done then later = true end
 	end
 	local wait = t < SHARD.stock(state.turbo)
-	local used, after, added, urgent = {}, {}, 0, 0
+	local used, after, added, urgent, fresh_n = {}, {}, 0, 0, 0
 	local pace, paced = 0, 0
 	for _, step in ipairs(out) do
 		if step.tm and step.tm > 0 and step.name ~= K.SHARD then
@@ -4007,6 +4117,7 @@ local function route_adjust(route, owned, picks)
 					step = { name = name, cost = item_cost(name), done = false, reason = why, added = true }
 					table.insert(out, where, step)
 					moved = true
+					fresh_n = fresh_n + 1
 				elseif fast and at > where then
 					table.remove(out, at)
 					table.insert(out, where, step)
@@ -4028,6 +4139,18 @@ local function route_adjust(route, owned, picks)
 				used[name] = true
 			end
 		end
+	end
+	for _ = 1, fresh_n do
+		local worst, wi = nil, nil
+		for i, s in ipairs(out) do
+			if not s.done and not s.skipped and not s.added and not s.counter and not s.early and s.name ~= K.SHARD and not K.BOOTS[s.name]
+				and s.share and s.share < K.SWAP_SHARE and item_cost(s.name) > K.PASS_COST and EDIT.rest(s.name, owned) >= item_cost(s.name)
+				and (not worst or s.share < worst.share) then
+				worst, wi = s, i
+			end
+		end
+		if not wi then break end
+		table.remove(out, wi)
 	end
 	return out
 end
@@ -4381,6 +4504,44 @@ function TEAM.suggest(act)
 	TEAM.note(L("bb_team_sent"))
 end
 
+function SYN.score(id, meta, ours, theirs)
+	local score, good, weak, wv = meta * K.META_W, {}, nil, K.WEAK_VS
+	for _, b in ipairs(theirs) do
+		local v = pair_vs(id, b)
+		score = score + v
+		if v > 0 then good[#good + 1] = { id = b, v = v } end
+		if v < wv then weak, wv = b, v end
+	end
+	local mate, mv = nil, K.SYN_SHOW
+	for _, a in ipairs(ours) do
+		local v = SYN.pair(id, a)
+		score = score + v
+		if v > mv then mate, mv = a, v end
+	end
+	score = score - SYN.need(id, ours)
+	table.sort(good, function(p, q) return p.v > q.v end)
+	return score, good, mate, weak
+end
+
+function SYN.why(b, shares, pos)
+	local parts, names = {}, {}
+	for _, sid in ipairs({ b.strong, b.strong2 }) do
+		local su = hero_unit(sid)
+		if su then names[#names + 1] = hero_title(su) end
+	end
+	if #names > 0 then parts[#parts + 1] = string.format(L("bb_pick_vs"), table.concat(names, ", ")) end
+	local wu = b.weak and hero_unit(b.weak)
+	if wu then parts[#parts + 1] = string.format(L("bb_pick_weak"), hero_title(wu)) end
+	local mu = b.mate and hero_unit(b.mate)
+	if mu then parts[#parts + 1] = string.format(L("bb_pick_with"), hero_title(mu)) end
+	if #parts == 0 then
+		local sh = shares and shares.heroes[b.id]
+		local r = sh and sh.wr[pos]
+		if r and r.g >= K.META_GAMES then parts[#parts + 1] = string.format(L("bb_pick_meta"), math.floor(r.w / r.g * 100 + 0.5)) end
+	end
+	return #parts > 0 and table.concat(parts, " · ") or nil
+end
+
 local MATE = {}
 
 function MATE.roles(d, shares)
@@ -4425,9 +4586,12 @@ function MATE.build(d, x, pool, theirs, view)
 	local shares = sz_shares()
 	local mates = MATE.roles(d, shares)
 	if #mates == 0 then return nil end
-	local taken = {}
+	local taken, ours = {}, {}
 	for _, e in ipairs(d.ours) do
-		if e.id then taken[e.id] = true end
+		if e.id then
+			taken[e.id] = true
+			ours[#ours + 1] = e.id
+		end
 	end
 	for _, id in ipairs(theirs) do taken[id] = true end
 	for _, id in ipairs(d.bans) do taken[id] = true end
@@ -4438,16 +4602,8 @@ function MATE.build(d, x, pool, theirs, view)
 			local list = {}
 			for id in pairs(pool) do
 				if not taken[id] and role_fits(id, m.pos, shares) and not grid_off(id) then
-					local meta = pos_logit(id, m.pos, shares)
-					local add, good = meta, {}
-					for _, b in ipairs(theirs) do
-						local v = pair_vs(id, b)
-						add = add + v
-						if v > 0 then good[#good + 1] = { id = b, v = v } end
-					end
-					table.sort(good, function(p, q) return p.v > q.v end)
-					local score = add - meta * (1 - K.META_W)
-					list[#list + 1] = { id = id, gain = (sigmoid(x + score) - sigmoid(x)) * 100, score = score, strong = good[1] and good[1].id, strong2 = good[2] and good[2].id }
+					local score, good, mate, weak = SYN.score(id, pos_logit(id, m.pos, shares), ours, theirs)
+					list[#list + 1] = { id = id, gain = (sigmoid(x + score) - sigmoid(x)) * 100, score = score, strong = good[1] and good[1].id, strong2 = good[2] and good[2].id, mate = mate, weak = weak }
 				end
 			end
 			table.sort(list, function(p, q) return p.score > q.score end)
@@ -4455,18 +4611,7 @@ function MATE.build(d, x, pool, theirs, view)
 			for i = 1, math.min(K.MATE_HEROES, #list) do
 				local b = list[i]
 				taken[b.id] = true
-				local names = {}
-				for _, sid in ipairs({ b.strong, b.strong2 }) do
-					local su = hero_unit(sid)
-					if su then names[#names + 1] = hero_title(su) end
-				end
-				if #names > 0 then
-					b.why = string.format(L("bb_pick_vs"), table.concat(names, ", "))
-				else
-					local sh = shares and shares.heroes[b.id]
-					local r = sh and sh.wr[m.pos]
-					if r and r.g >= K.META_GAMES then b.why = string.format(L("bb_pick_meta"), math.floor(r.w / r.g * 100 + 0.5)) end
-				end
+				b.why = SYN.why(b, shares, m.pos)
 				heroes[#heroes + 1] = b
 			end
 			if #heroes > 0 then out[#out + 1] = { name = m.e.pname, pos = m.pos, known = m.known, heroes = heroes } end
@@ -4530,17 +4675,9 @@ local function compute_view()
 					end
 				end
 				if pos then
-					local add = pos_logit(id, pos, shares)
-					local good = {}
-					for _, b in ipairs(theirs) do
-						local v = pair_vs(id, b)
-						add = add + v
-						if v > 0 then good[#good + 1] = { id = b, v = v } end
-					end
-					table.sort(good, function(p, q) return p.v > q.v end)
-					local score = add - pos_logit(id, pos, shares) * (1 - K.META_W)
+					local score, good, mate, weak = SYN.score(id, pos_logit(id, pos, shares), ours, theirs)
 					local gain = (sigmoid(x + score) - sigmoid(x)) * 100
-					list[#list + 1] = { id = id, pos = pos, gain = gain, score = score, fits = fits, strong = good[1] and good[1].id, strong2 = good[2] and good[2].id }
+					list[#list + 1] = { id = id, pos = pos, gain = gain, score = score, fits = fits, strong = good[1] and good[1].id, strong2 = good[2] and good[2].id, mate = mate, weak = weak }
 				end
 			end
 			table.sort(list, function(p, q)
@@ -4564,18 +4701,7 @@ local function compute_view()
 			end
 			for i = 1, math.min(4, #list) do
 				local b = list[i]
-				local names = {}
-				for _, sid in ipairs({ b.strong, b.strong2 }) do
-					local su = hero_unit(sid)
-					if su then names[#names + 1] = hero_title(su) end
-				end
-				if #names > 0 then
-					b.why = string.format(L("bb_pick_vs"), table.concat(names, ", "))
-				else
-					local sh = shares and shares.heroes[b.id]
-					local r = sh and sh.wr[b.pos]
-					if r and r.g >= K.META_GAMES then b.why = string.format(L("bb_pick_meta"), math.floor(r.w / r.g * 100 + 0.5)) end
-				end
+				b.why = SYN.why(b, shares, b.pos)
 				if b.own then b.why = b.why and (L("bb_pick_own") .. " · " .. b.why) or L("bb_pick_own") end
 				view.best[i] = b
 			end
@@ -7556,10 +7682,6 @@ function PK.draw()
 	G.alpha, G.buttons = 1, nil
 end
 
-local function draw_pick()
-	PK.draw()
-end
-
 local function quick_buy(name)
 	local ok = pcall(Engine.SetQuickBuy, short_name(name), false)
 	if not Heroes.GetLocal() and #state.qb_pending < K.QB_MAX then state.qb_pending[#state.qb_pending + 1] = name end
@@ -8121,6 +8243,53 @@ do
 		return shop.grid(list, y, bw, "vs")
 	end
 
+	function shop.neutral_data(id)
+		local s = state.shop
+		local text = sz_file()
+		if s.neut_id == id and s.neut_text == text then return s.neut end
+		s.neut_id, s.neut_text, s.neut = id, text, nil
+		local line = id and text and text:match("\nN\t" .. id .. "\t([^\n]+)")
+		if line then s.neut = decode(line) end
+		return s.neut
+	end
+
+	function shop.draw_neutral(y, bw, id)
+		local d = shop.neutral_data(id)
+		if type(d) ~= "table" then return y end
+		local t = math.max(0, GameRules.GetDOTATime() or 0)
+		local tier = 1
+		for i, at in ipairs(K.NEUTRAL_AT) do
+			if t >= at - K.NEUTRAL_SOON then tier = i end
+		end
+		local node = d[tostring(tier)]
+		if type(node) ~= "table" then return y end
+		y = shop.title(string.format(L("bb_shop_neutral"), tier), y, bw)
+		local per_row = 6
+		local iw = (bw - 24 - (per_row - 1) * 5) / per_row
+		local ih = iw * 0.73
+		local list = {}
+		for _, e in ipairs(node.i or K.NONE) do list[#list + 1] = e end
+		for _, e in ipairs(node.e or K.NONE) do list[#list + 1] = e end
+		for i, e in ipairs(list) do
+			local name, share = tostring(e[1] or ""), tonumber(e[2]) or 0
+			local x = 12 + ((i - 1) % per_row) * (iw + 5)
+			local ry = y + math.floor((i - 1) / per_row) * (ih + 7)
+			local hot = hover_t("neut" .. i, x, ry, iw, ih)
+			picture(item_image(name), x, ry, iw, ih, 5, 0, false, nil)
+			frame_line(x, ry, iw, ih, hot > 0.01 and alpha(C.WHITE, 0.5 * hot) or C.EDGE, 5)
+			local label = share .. "%"
+			local lw = measure(fonts.w700, 10, label) + 6
+			rect(x + 2, ry + ih - 14, lw, 12, C.BADGE, 3)
+			text(fonts.w700, 10, label, x + 5, ry + ih - 14, C.TEXT)
+			if hot > 0.5 then
+				local line = string.format(L("bb_neutral_tip"), share)
+				if node.g == 1 then line = line .. " · " .. L("bb_neutral_group") end
+				state.shop.tip = { title = item_title(name), line = line, y = ry }
+			end
+		end
+		return y + math.ceil(#list / per_row) * (ih + 7) + 6
+	end
+
 	function shop.draw_sit(y, bw, view, role)
 		local list = shop.pop_list(view, role)
 		if #list == 0 then return y end
@@ -8557,6 +8726,7 @@ do
 		y = shop.draw_core(y, bw, view)
 		y = shop.draw_vs(y, bw, role, hero)
 		y = shop.draw_sit(y, bw, view, role)
+		y = shop.draw_neutral(y, bw, view.edit_id)
 		if hero then
 			y = shop.draw_skills(hero, y, bw, role)
 			y = shop.draw_talents(hero, y, bw, role)
@@ -8852,24 +9022,25 @@ local function sz_sync()
 	end, function(body)
 		local version = body and body:match("^%s*(.-)%s*$") or ""
 		if version == "" then
-			sync.busy, sync.done, sync.failed = false, true, true
-			log("builds version check failed")
+			sync.busy, sync.failed, sync.retry_at = false, true, state.clock + K.SZ_RETRY
+			log("builds version check failed, retry later")
 			return
 		end
-		Config.WriteInt(K.CONFIG, "sz_checked", os.time())
 		if exists and version == Config.ReadString(K.CONFIG, "sz_version", "") then
-			sync.busy, sync.done = false, true
+			Config.WriteInt(K.CONFIG, "sz_checked", os.time())
+			sync.busy, sync.done, sync.failed = false, true, false
 			return
 		end
 		MIRROR.get("build-brain-data", "builds.txt", function(b)
 			return b:match("^BB1\t") ~= nil and select(2, b:gsub("\n", "")) >= 100
 		end, function(body)
-			sync.busy, sync.done = false, true
+			sync.busy = false
 			if not body then
-				sync.failed = true
-				log("builds download failed")
+				sync.failed, sync.retry_at = true, state.clock + K.SZ_RETRY
+				log("builds download failed, retry later")
 				return
 			end
+			sync.done, sync.failed = true, false
 			local okw, out = pcall(io.open, path, "wb")
 			if not okw or not out then
 				log("builds file is not writable")
@@ -8877,8 +9048,9 @@ local function sz_sync()
 			end
 			out:write(body)
 			out:close()
+			Config.WriteInt(K.CONFIG, "sz_checked", os.time())
 			Config.WriteString(K.CONFIG, "sz_version", body:match("^BB1\t([^\t\n]+\t%d+)") or version)
-			state.sz, state.sz_text, state.sz_next, state.sz_pos, state.sz_vs, state.sz_vidx, state.sz_wr, state.sz_vis = {}, nil, 0, nil, {}, nil, nil, nil
+			state.sz, state.sz_text, state.sz_next, state.sz_pos, state.sz_vs, state.sz_vidx, state.sz_wr, state.sz_vis, state.sz_syn = {}, nil, 0, nil, {}, nil, nil, nil, nil
 			state.sz_tm = nil
 			state.cat, state.inside = nil, {}
 			state.next_model = 0
@@ -8900,7 +9072,7 @@ local function frame()
 	state.clock = state.clock + dt
 	state.btn_used = 0
 	state.img_budget, state.label_budget = K.IMG_BUDGET, K.LABEL_BUDGET
-	if state.clock > 3 and not state.sync.done then sz_sync() end
+	if state.clock > 3 and not state.sync.done and state.clock >= state.sync.retry_at then sz_sync() end
 	pcall(UPD.tick)
 	if state.clock >= state.next_cache_reset then
 		state.next_cache_reset = state.clock + K.CACHE_RESET
@@ -8940,7 +9112,7 @@ local function frame()
 	if not okt then report("style", errt) end
 	local okw, errw = pcall(draw_window)
 	if not okw then report("window", errw) end
-	pcall(draw_pick)
+	pcall(PK.draw)
 	if Engine.IsInGame() then
 		local ok, err = pcall(shop.draw)
 		if not ok and err ~= state.shop.error then
@@ -9111,6 +9283,19 @@ function AB.sold(name, gain, counts, view)
 	log("autobuy off after sale: " .. name .. " -> " .. target)
 end
 
+function AB.tp(hero, gold, counts)
+	local ab = state.ab
+	if state.clock < (ab.tp_at or 0) or (GameRules.GetDOTATime() or 0) < K.AB_TP_FROM then return false end
+	if NPC.GetItemByIndex(hero, K.TP_SLOT) or (counts[K.TP] or 0) > 0 then return false end
+	local entry = load_catalog().by_name[K.TP]
+	if not entry or entry.gone or entry.cost <= 0 or entry.cost > gold then return false end
+	ab.tp_at = state.clock + K.AB_TP_WAIT
+	if not purchase(entry.id) then return false end
+	ab.mine[K.TP] = state.clock + K.AB_MINE
+	log("autobuy tp")
+	return true
+end
+
 function AB.related(name, view)
 	for _, step in ipairs(view and view.route or K.NONE) do
 		if step.name == name or contains(step.name, name) then return true end
@@ -9168,6 +9353,7 @@ function AB.game(hero)
 			end
 		end
 	end
+	if AB.tp(hero, gold, counts) then return end
 	if state.clock < (ab.hold or 0) then return end
 	local step = view.next
 	if not step or step.skipped or step.done then return end
