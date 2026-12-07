@@ -20,6 +20,8 @@ POSITIONS = ["POSITION_1", "POSITION_2", "POSITION_3", "POSITION_4", "POSITION_5
 START_GOLD = 600
 MIN_GAMES = 150
 CORE_SHARE = 0.25
+CORE_MIN = 3
+CORE_FILL_SHARE = 0.12
 SIT_SHARE = 0.05
 CORE_COST = 900
 SIT_COST = 1000
@@ -51,6 +53,7 @@ READY_MINOR = 7 * 86400
 OD_API = "https://api.opendota.com/api/"
 OD_MIN_GAMES = 10
 OD_NEW_SHARE = 0.15
+OD_SKILL_GAMES = 300
 FULL_CRON = "0 3 * * 1,4"
 SIT_MAX = 12
 BUY_SHARE = 0.02
@@ -496,30 +499,65 @@ def od_new_items(names, since, until):
     rows = od_explorer(
         "WITH g AS (SELECT p.match_id, p.hero_id, p.purchase_log FROM player_matches p JOIN matches m USING(match_id) "
         "WHERE m.start_time >= %d%s AND p.purchase_log IS NOT NULL) "
-        "SELECT hero_id, '' item, count(*) n FROM g GROUP BY 1 UNION ALL "
-        "SELECT g.hero_id, x->>'key', count(DISTINCT g.match_id) FROM g, unnest(g.purchase_log) x "
+        "SELECT hero_id, '' item, count(*) n, 0 tm FROM g GROUP BY 1 UNION ALL "
+        "SELECT g.hero_id, x->>'key', count(DISTINCT g.match_id), "
+        "percentile_cont(0.5) WITHIN GROUP (ORDER BY (x->>'time')::int) FROM g, unnest(g.purchase_log) x "
         "WHERE x->>'key' IN (%s) GROUP BY 1, 2" % (since, cut, ",".join("'%s'" % k for k in keys)))
     out = {}
     for r in rows or []:
-        e = out.setdefault(int(r["hero_id"]), {"n": 0, "items": {}})
+        e = out.setdefault(int(r["hero_id"]), {"n": 0, "items": {}, "tm": {}})
         if r["item"]:
             e["items"]["item_" + r["item"]] = int(r["n"])
+            e["tm"]["item_" + r["item"]] = int(float(r.get("tm") or 0))
         else:
             e["n"] = int(r["n"])
     return out
 
 
-def add_new_items(roles, od):
+def add_new_items(roles, od, items):
     if not od or od["n"] < OD_MIN_GAMES:
         return []
     got = sorted(((n, c / od["n"]) for n, c in od["items"].items() if c / od["n"] >= OD_NEW_SHARE), key=lambda x: -x[1])
     for r in roles.values():
         have = {x[0] for x in r["core"]} | {x[0] for x in r["sit"]}
         for name, share in got:
-            if name not in have:
+            if name in have:
+                continue
+            tm = (od.get("tm") or {}).get(name, 0)
+            if share >= CORE_SHARE and tm > 0:
+                parts = components_of(items, name)
+                r["core"] = [x for x in r["core"] if x[0] not in parts and not (is_boots(name) and is_boots(x[0]))]
+                r["core"].append([name, tm, round(share * 100)])
+            else:
                 r["sit"].append([name, round(share * 100)])
+        r["core"] = sorted(r["core"], key=lambda x: x[1])[:CORE_MAX]
         r["sit"] = sorted(r["sit"], key=lambda x: -x[1])[:SIT_MAX]
     return [n for n, _ in got]
+
+
+def od_skills(hero_id, since, until, ab):
+    cut = " AND m.start_time < %d" % until if until else ""
+    rows = od_explorer("SELECT p.ability_upgrades_arr a FROM player_matches p JOIN matches m USING(match_id) "
+                       "WHERE p.hero_id = %d AND m.start_time >= %d%s AND p.ability_upgrades_arr IS NOT NULL "
+                       "ORDER BY m.start_time DESC LIMIT %d" % (hero_id, since, cut, OD_SKILL_GAMES))
+    arrs = [r["a"] for r in rows or [] if isinstance(r.get("a"), list) and len(r["a"]) >= 10]
+    if len(arrs) < OD_MIN_GAMES:
+        return []
+    seq = []
+    for lvl in range(18):
+        votes = collections.Counter(a[lvl] for a in arrs if len(a) > lvl)
+        name = ""
+        if votes:
+            aid = votes.most_common(1)[0][0]
+            name = (ab.get(aid) or {}).get("name") or ""
+            if name == "special_bonus_attributes":
+                name = ""
+        seq.append(name)
+    return seq if sum(1 for s in seq if s) >= 10 else []
+
+
+def is_boots(name):
+    return re.search(r"boots|treads|greaves|sabatons", name) is not None
 
 
 def catalog_lines(game):
@@ -860,6 +898,8 @@ def summarize(hero, data, weeks, items, ab, mainers=None):
         core = core[:CORE_MAX]
         sit.sort(key=lambda c: -c["share"])
         sit = sit[:SIT_MAX]
+        fill = sorted([c for c in cand if c not in core and not covered(c) and c["share"] >= CORE_FILL_SHARE
+                       and c["cost"] >= CORE_COST], key=lambda c: -c["share"])
         skills = build_skills(hero, ab, d["min"], d["max"], n, talent_tiers(hero, ab, d["tal"]))
         blind = [a for a in hero.get("learn") or [] if not sum(d["min"].get(a, {}).values())]
         if blind:
@@ -874,6 +914,7 @@ def summarize(hero, data, weeks, items, ab, mainers=None):
             "buy": ",".join("%d:%d" % (c["id"], round(c["share"] * 100)) for c in buy),
             "skills": skills,
             "talents": {str(a): c for a, c in d["tal"].items()},
+            "_fill": [[c["name"], c["tm"], round(c["share"] * 100), c["boot"]] for c in fill],
         }
     for key, m in (mainers or {}).items():
         r = out.get(key)
@@ -887,6 +928,22 @@ def summarize(hero, data, weeks, items, ab, mainers=None):
             r["core"] = [x for x in r["core"] if x[0] not in lane]
             r["sit"] = [x for x in r["sit"] if x[0] not in lane]
         r["mg"] = m["games"]
+    for r in out.values():
+        fill = r.pop("_fill")
+        lane = {e[0] for e in r["early"]}
+        boots = {x[0] for x in r["core"] + r["early"] if is_boots(x[0])}
+        for name, tm, share, is_boot in fill:
+            if len(r["core"]) >= CORE_MIN:
+                break
+            if name in lane or any(x[0] == name for x in r["core"]):
+                continue
+            if (is_boot or is_boots(name)) and boots and not boots <= components_of(items, name):
+                continue
+            r["core"].append([name, tm, share])
+            r["sit"] = [x for x in r["sit"] if x[0] != name]
+            if is_boot or is_boots(name):
+                boots.add(name)
+        r["core"].sort(key=lambda x: x[1])
     return out
 
 
@@ -973,6 +1030,12 @@ def main():
         od_new = od_new_items(unseen, win["since"], win["until"]) or {}
         print("opendota new items", len(od_new), "heroes", flush=True)
     mkey = "%s@%d" % (win["name"], win["since"])
+    prev = {}
+    if args.out and os.path.exists(args.out):
+        with open(args.out, encoding="utf-8") as f:
+            old = f.read().split("\n")
+        if old and old[0].split("\t")[1:2] == [win["name"]]:
+            prev = {int(x.split("\t", 1)[0]): x for x in old[1:] if x.split("\t", 1)[0].isdigit()}
     lines, vs_lines, wr_parts = [], [], []
     vision = {}
     try:
@@ -1018,7 +1081,17 @@ def main():
                 with open(mfile, "w", encoding="utf-8") as f:
                     json.dump({"version": mkey, "at": now, "games": games, "matches": got}, f)
         roles = with_wins(summarize(h, data, week_ts, items, ab, mainer_builds(games, items)), h["id"], wins)
-        added = add_new_items(roles, od_new.get(h["id"]))
+        if roles and any(not r["skills"] for r in roles.values()):
+            seq = od_skills(h["id"], win["since"], win["until"], ab)
+            if seq:
+                for r in roles.values():
+                    if not r["skills"]:
+                        r["skills"] = seq
+                print("skills from opendota", h["shortName"], flush=True)
+        added = add_new_items(roles, od_new.get(h["id"]), items)
+        if not roles and h["id"] in prev:
+            lines.append(prev[h["id"]])
+            print("kept previous data", h["shortName"], flush=True)
         if added:
             print("new items from opendota", h["shortName"], ",".join(added), flush=True)
         if roles:
