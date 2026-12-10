@@ -4,7 +4,7 @@
 
 Скрипт для Umbrella (Dota 2). Показывает в магазине сборку на твоего героя и роль по свежим пабам высокого рейтинга, а сверху подсказывает, что собрать против конкретных врагов в этой игре и зачем.
 
-**[Скачать последнюю версию](https://github.com/BraVoEw/Scripts-Umbrella/releases/download/build-brain-v2.7.0/build_brain.lua)**
+**[Скачать последнюю версию](https://github.com/BraVoEw/Scripts-Umbrella/releases/download/build-brain-v2.7.1/build_brain.lua)**
 
 ## Что умеет
 
@@ -39,6 +39,7 @@
 
 - Сборки считаются по матчам Божества и Титана на текущем патче, данные STRATZ. Текущий патч берётся из официального списка патчей Dota, способности и таланты героев из файлов игры.
 - Пока STRATZ не видит что-то новое из патча (способность или предмет), эта часть берётся из про-матчей OpenDota.
+- Новый герой, которого STRATZ ещё не знает, получает сборку из гайда Valve, пока по нему не наберутся игры.
 - Робот на GitHub пересобирает их два раза в неделю, а после нового патча, как только наберутся игры.
 - Скрипт раз в час проверяет, есть ли свежий файл, и скачивает его, около 0.8 МБ. Если интернета нет, работает с последним скачанным. Если GitHub недоступен, файл качается через зеркало jsDelivr.
 - Матчапы в драфте и роли героев считаются по пабам высокого рейтинга (STRATZ), общий винрейт героя на твоём ранге берётся из OpenDota.
@@ -74,7 +75,7 @@
 
 Umbrella script for Dota 2. Shows a build for your hero and role in the shop, based on fresh high-MMR pubs, and tells you what to buy against your actual enemies in this game and why.
 
-**[Download the latest version](https://github.com/BraVoEw/Scripts-Umbrella/releases/download/build-brain-v2.7.0/build_brain.lua)**
+**[Download the latest version](https://github.com/BraVoEw/Scripts-Umbrella/releases/download/build-brain-v2.7.1/build_brain.lua)**
 
 ### Features
 

@@ -382,6 +382,7 @@ local localization = qLocalization.new({
 		bb_h_bane = "Sleep and grip disable one target for long",
 		bb_h_batrider = "Lassoes you away from your team, flies fast",
 		bb_h_beastmaster = "Roar stuns one target, boar and hawks root",
+		bb_h_bex = "Madness makes you hit allies, roots, pulls, swallows whole",
 		bb_h_bloodseeker = "AoE silence, heals on kills, ult punishes moving",
 		bb_h_bounty_hunter = "Goes invisible and tracks you",
 		bb_h_brewmaster = "Ult splits him into spirits, storm stance evades",
@@ -593,6 +594,7 @@ local localization = qLocalization.new({
 		bb_pick_meta = "meta pick, %d%% wins in this role",
 		bb_pick_with = "good with %s",
 		bb_pick_weak = "weak vs %s",
+		bb_guide_valve = "From the Valve guide, no stats for this hero yet",
 		bb_pk_pick = "Pick",
 		bb_mate_title = "For teammates",
 		bb_mate_free = "open role",
@@ -656,12 +658,8 @@ local localization = qLocalization.new({
 		bb_news_head = "Build Brain %s",
 		bb_news_title = "What's new",
 		bb_news_sub = "The main things in this version",
-		bb_news_40 = "Updated for 7.42: new items, Tinker and Riki reworks",
-		bb_news_41 = "Hero picks look at your team too: combos and missing stuns",
-		bb_news_42 = "Every pick shows who it's good with and who it's weak against",
-		bb_news_43 = "Builds change with enemy picks: up to 3 counter items",
-		bb_news_44 = "Shop tells which neutral item and enhancement to take",
-		bb_news_45 = "Auto-buy keeps a TP in the slot and reacts faster",
+		bb_news_50 = "New hero Bex: build from the Valve guide until stats come in",
+		bb_news_51 = "Counter items against Bex: his madness, roots and summons",
 		bb_news_tg = "Telegram channel",
 		bb_news_ok = "Got it",
 		bb_news_note = "News, test builds and giveaways go there first",
@@ -905,6 +903,7 @@ local localization = qLocalization.new({
 		bb_h_bane = "Сон и ульта надолго выключают одну цель",
 		bb_h_batrider = "Утаскивает лассо из команды, быстро летает",
 		bb_h_beastmaster = "Рык станит одну цель, кабан и ястребы держат на месте",
+		bb_h_bex = "Безумие заставляет бить своих, рутит, стягивает, глотает целиком",
 		bb_h_bloodseeker = "Сайленс по площади, лечится с убийств, ульта бьёт за бег",
 		bb_h_bounty_hunter = "Уходит в инвиз и видит тебя меткой",
 		bb_h_brewmaster = "Ульта делит его на духов, в стойке шторма уклоняется",
@@ -1116,6 +1115,7 @@ local localization = qLocalization.new({
 		bb_pick_meta = "мета, %d%% побед на этой роли",
 		bb_pick_with = "хорош с: %s",
 		bb_pick_weak = "слаб против: %s",
+		bb_guide_valve = "Из гайда Valve, статистики по герою пока нет",
 		bb_pk_pick = "Пикнуть",
 		bb_mate_title = "Тиммейтам",
 		bb_mate_free = "свободная роль",
@@ -1179,12 +1179,8 @@ local localization = qLocalization.new({
 		bb_news_head = "Build Brain %s",
 		bb_news_title = "Что нового",
 		bb_news_sub = "Главное в этой версии",
-		bb_news_40 = "Под 7.42: новые предметы, переделанные Тинкер и Рики",
-		bb_news_41 = "Подбор смотрит и на твою команду: связки и нехватку контроля",
-		bb_news_42 = "У каждого героя видно, с кем он хорош и против кого слаб",
-		bb_news_43 = "Сборка меняется под пики врага: до 3 контр-предметов",
-		bb_news_44 = "В магазине видно, какую нейтралку и эффект брать",
-		bb_news_45 = "Автобай держит TP в слоте и реагирует быстрее",
+		bb_news_50 = "Новый герой Bex: сборка по гайду Valve, пока нет статистики",
+		bb_news_51 = "Контр-предметы против Bex: безумие, руты и его твари",
 		bb_news_tg = "Telegram канал",
 		bb_news_ok = "Понятно",
 		bb_news_note = "Новости, тестовые версии и розыгрыши сначала там",
@@ -1522,11 +1518,11 @@ local K = {
 	START_MAX = 5,
 	GPM_DEFAULT = { 600, 620, 520, 380, 320 },
 	IDENTIFIER = "build_brain",
-	VERSION = "2.7.0",
-	NEWS_VER = "2.7.0",
+	VERSION = "2.7.1",
+	NEWS_VER = "2.7.1",
 	STYLES = { { 255, 90, 44, 0 }, { 242, 242, 242, 0 }, { 217, 180, 95, 0 }, { 229, 72, 77, 1 }, { 56, 189, 248, 0, "night" }, { 214, 84, 16, 1, "paper" } },
 	LINKS = { tg = "https://t.me/+JYe25eMFs7tkYjky" },
-	NEWS = { "bb_news_40", "bb_news_41", "bb_news_42", "bb_news_43", "bb_news_44", "bb_news_45" },
+	NEWS = { "bb_news_50", "bb_news_51" },
 	NEWS_W = 420,
 	CHAT_BAN_TTL = 900,
 	VISION = { "item_dust", "item_ward_sentry", "item_ward_observer" },
@@ -1641,7 +1637,7 @@ local K = {
 	},
 	FOE_TAGS = {
 		abaddon = "save heal", abyssal_underlord = "ctl tank", alchemist = "heal tank ctl", ancient_apparition = "mag ctl", antimage = "esc",
-		arc_warden = "eva", axe = "ctl brk tgt tank", bane = "ctl tgt", batrider = "ctl tgt esc", beastmaster = "ill ctl tgt",
+		arc_warden = "eva", axe = "ctl brk tgt tank", bane = "ctl tgt", batrider = "ctl tgt esc", beastmaster = "ill ctl tgt", bex = "ctl mag ill",
 		bloodseeker = "sil heal tgt", bounty_hunter = "inv", brewmaster = "ctl eva", bristleback = "brk tank", broodmother = "ill heal esc",
 		centaur = "ctl brk tank", chaos_knight = "ill ctl tgt heal", chen = "heal ill", clinkz = "inv phys", crystal_maiden = "ctl mag",
 		dark_seer = "ill ctl", dark_willow = "ctl mag tgt", dawnbreaker = "heal ctl", dazzle = "save heal", death_prophet = "sil heal mag",
@@ -2003,8 +1999,16 @@ local function hero_id(unit)
 	local id = state.ids[unit]
 	if id == nil then
 		local ok, value = pcall(Engine.GetHeroIDByName, unit)
-		id = ok and value or false
-		state.ids[unit] = id
+		id = ok and type(value) == "number" and value > 0 and value or false
+		if not id and state.stats then
+			for k, row in pairs(state.stats) do
+				if row.n == unit then
+					id = tonumber(k) or false
+					break
+				end
+			end
+		end
+		if id or state.stats then state.ids[unit] = id end
 	end
 	return id or nil
 end
@@ -2890,16 +2894,18 @@ local function sz_route(d, pos, unit)
 	for _, name in ipairs(e.start or {}) do
 		if live(name) then start[#start + 1] = name end
 	end
+	local guide = e.src == "valve" and L("bb_guide_valve") or nil
+	local function pct(v) return v and v > 0 and v / 100 or nil end
 	for _, r in ipairs(e.early or {}) do
-		if live(r[1]) then route[#route + 1] = { name = r[1], stage = 2, share = (r[3] or 0) / 100, tm = r[2] or 0, early = true } end
+		if live(r[1]) then route[#route + 1] = { name = r[1], stage = 2, share = pct(r[3]), tm = r[2] or 0, early = true, reason = guide } end
 	end
 	for _, r in ipairs(e.core or {}) do
 		local tm = r[2] or 0
-		if live(r[1]) then route[#route + 1] = { name = r[1], stage = tm <= 720 and 2 or (tm <= 1560 and 3 or 4), share = (r[3] or 0) / 100, tm = tm } end
+		if live(r[1]) then route[#route + 1] = { name = r[1], stage = tm <= 720 and 2 or (tm <= 1560 and 3 or 4), share = pct(r[3]), tm = tm, reason = guide } end
 	end
 	table.sort(route, function(p, q) return p.tm < q.tm end)
 	for _, r in ipairs(e.sit or {}) do
-		if live(r[1]) then pop[#pop + 1] = { name = r[1], share = (r[2] or 0) / 100 } end
+		if live(r[1]) then pop[#pop + 1] = { name = r[1], share = pct(r[2]) } end
 	end
 	if #route == 0 then return nil end
 	local buy = nil
