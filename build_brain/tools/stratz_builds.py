@@ -66,6 +66,11 @@ NEUTRAL_MIN = 25
 NEUTRAL_TOP = 4
 ENH_TOP = 2
 NEUTRAL_DAYS = 21
+GUIDE_T0 = 120
+GUIDE_GPS = 5
+GUIDE_EARLY_COST = 1000
+GUIDE_EARLY_TM = 720
+GUIDE_ALIAS = {"item_mango": "item_enchanted_mango"}
 FULL_CRON = "0 3 * * 1,4"
 SIT_MAX = 12
 BUY_SHARE = 0.02
@@ -668,6 +673,64 @@ def od_skills(hero_id, since, until, ab):
     return seq if sum(1 for s in seq if s) >= 10 else []
 
 
+def game_hero_list(known, known_ids):
+    text = fetch_text(GAME_FILES + "npc_heroes.txt") or ""
+    out = []
+    for short in re.findall(r'#base\s+"heroes/npc_dota_hero_([a-z0-9_]+)\.txt"', text):
+        if short == "base" or short in known:
+            continue
+        node = (kv_parse(fetch_text(GAME_FILES + "heroes/npc_dota_hero_%s.txt" % short) or "").get("DOTAHeroes") or {}).get("npc_dota_hero_" + short)
+        if isinstance(node, dict) and str(node.get("HeroID", "")).isdigit() and int(node["HeroID"]) not in known_ids and node.get("Enabled") == "1":
+            out.append({"id": int(node["HeroID"]), "shortName": short, "roles_text": str(node.get("Role") or ""), "guide": True})
+    return out
+
+
+def guide_positions(roles_text):
+    r = roles_text.split(",")
+    if "Support" in r:
+        return ["4", "5"]
+    if "Carry" in r:
+        return ["1"]
+    return ["2", "3"]
+
+
+def valve_guide(hero, items):
+    text = fetch_text(GAME_FILES.replace("pak01_dir/scripts/npc/", "itembuilds/") + "default_%s.txt" % hero["shortName"])
+    if not text:
+        return {}
+    sec = {m.group(1): [GUIDE_ALIAS.get(n, n) for n in re.findall(r'"item"\s+"(item_[a-z0-9_]+)"', m.group(2))]
+           for m in re.finditer(r'"#DOTA_Item_Build_([A-Za-z_]+)"\s*\{([^}]*)\}', text)}
+    by_name = items["by_name"]
+
+    def live(n):
+        e = by_name.get(n)
+        return e is not None and not e.get("recipe")
+
+    start = [n for n in sec.get("Starting_Items", []) if live(n)]
+    names, seen = [], set()
+    for key in ("Early_Game", "Mid_Items", "Late_Items"):
+        for n in sec.get(key, []):
+            if live(n) and n not in seen:
+                seen.add(n)
+                names.append(n)
+    parts = set()
+    for n in names:
+        parts |= components_of(items, n)
+    early, core, gold = [], [], 0
+    for n in names:
+        if n in parts:
+            continue
+        cost = by_name[n].get("cost") or 0
+        gold += cost
+        tm = GUIDE_T0 + int(gold / GUIDE_GPS)
+        (early if cost < GUIDE_EARLY_COST and tm <= GUIDE_EARLY_TM else core).append([n, tm, 0])
+    sit = [[n, 0] for n in sec.get("Other_Items", []) if live(n) and n not in seen and n not in parts][:SIT_MAX]
+    if not core:
+        return {}
+    role = {"n": 1, "src": "valve", "start": start, "early": early, "core": core, "sit": sit, "skills": [], "talents": {}}
+    return {p: json.loads(json.dumps(role)) for p in guide_positions(hero.get("roles_text", ""))}
+
+
 def is_boots(name):
     return re.search(r"boots|treads|greaves|sabatons", name) is not None
 
@@ -1126,6 +1189,14 @@ def main():
             PARTS_MEMO.clear()
     ab = {a["id"]: a for a in c["abilities"]}
     heroes = sorted(c["heroes"], key=lambda h: h["id"])
+    try:
+        extra = game_hero_list({h["shortName"] for h in heroes}, {h["id"] for h in heroes})
+    except Exception as e:
+        print("game hero list failed", e, flush=True)
+        extra = []
+    if extra:
+        print("heroes unknown to STRATZ", ",".join(h["shortName"] for h in extra), flush=True)
+        heroes = sorted(heroes + extra, key=lambda h: h["id"])
     if args.heroes:
         want = {int(x) for x in args.heroes.split(",")}
         heroes = [h for h in heroes if h["id"] in want]
@@ -1158,43 +1229,47 @@ def main():
         print("position win rates failed", e, flush=True)
         wins = {}
     for i, h in enumerate(heroes):
-        cache_file = os.path.join(args.cache, "%d.json" % h["id"]) if args.cache else ""
-        data = None
-        if cache_file and os.path.exists(cache_file):
-            with open(cache_file, encoding="utf-8") as f:
-                cached = json.load(f)
-            if cached.get("weeks") == week_ts:
-                data = cached["data"]
-        if data is None:
-            data = []
-            for w in week_ts:
-                data.append(gql(hero_query(h["id"], w))["heroStats"])
-                time.sleep(0.4)
-            if cache_file:
-                with open(cache_file, "w", encoding="utf-8") as f:
-                    json.dump({"weeks": week_ts, "data": data}, f)
-        mfile = os.path.join(args.cache, "m_%d.json" % h["id"]) if args.cache else ""
-        games = None
-        if mfile and os.path.exists(mfile):
-            with open(mfile, encoding="utf-8") as f:
-                cached = json.load(f)
-            if cached.get("version") == mkey and now - cached.get("at", 0) < args.main_age and "matches" in cached:
-                games = cached["games"]
-                for k, v in cached["matches"].items():
-                    vision.setdefault(int(k), v)
-        if games is None:
-            got = {}
-            try:
-                games = mainer_games(h["id"], win, got)
-            except Exception as e:
-                print("mainers failed", h["shortName"], e, flush=True)
-                games = []
-            for k, v in got.items():
-                vision.setdefault(k, v)
-            if mfile:
-                with open(mfile, "w", encoding="utf-8") as f:
-                    json.dump({"version": mkey, "at": now, "games": games, "matches": got}, f)
-        roles = with_wins(summarize(h, data, week_ts, items, ab, mainer_builds(games, items)), h["id"], wins)
+        if h.get("guide"):
+            roles = valve_guide(h, items)
+            print("valve guide", h["shortName"], ",".join(sorted(roles)), flush=True)
+        else:
+            cache_file = os.path.join(args.cache, "%d.json" % h["id"]) if args.cache else ""
+            data = None
+            if cache_file and os.path.exists(cache_file):
+                with open(cache_file, encoding="utf-8") as f:
+                    cached = json.load(f)
+                if cached.get("weeks") == week_ts:
+                    data = cached["data"]
+            if data is None:
+                data = []
+                for w in week_ts:
+                    data.append(gql(hero_query(h["id"], w))["heroStats"])
+                    time.sleep(0.4)
+                if cache_file:
+                    with open(cache_file, "w", encoding="utf-8") as f:
+                        json.dump({"weeks": week_ts, "data": data}, f)
+            mfile = os.path.join(args.cache, "m_%d.json" % h["id"]) if args.cache else ""
+            games = None
+            if mfile and os.path.exists(mfile):
+                with open(mfile, encoding="utf-8") as f:
+                    cached = json.load(f)
+                if cached.get("version") == mkey and now - cached.get("at", 0) < args.main_age and "matches" in cached:
+                    games = cached["games"]
+                    for k, v in cached["matches"].items():
+                        vision.setdefault(int(k), v)
+            if games is None:
+                got = {}
+                try:
+                    games = mainer_games(h["id"], win, got)
+                except Exception as e:
+                    print("mainers failed", h["shortName"], e, flush=True)
+                    games = []
+                for k, v in got.items():
+                    vision.setdefault(k, v)
+                if mfile:
+                    with open(mfile, "w", encoding="utf-8") as f:
+                        json.dump({"version": mkey, "at": now, "games": games, "matches": got}, f)
+            roles = with_wins(summarize(h, data, week_ts, items, ab, mainer_builds(games, items)), h["id"], wins)
         if roles and any(not r["skills"] for r in roles.values()):
             seq = od_skills(h["id"], win["since"], win["until"], ab)
             if seq:
@@ -1212,6 +1287,9 @@ def main():
             lines.append("%d\t%s" % (h["id"], json.dumps(roles, ensure_ascii=False, separators=(",", ":"))))
             main_pos = max(roles, key=lambda k: roles[k].get("n", 0))
             n_groups[h["id"]] = "%s/%s" % (h.get("attr") or "?", "s" if int(main_pos) >= 4 else "c")
+        if h.get("guide"):
+            print("%3d/%d %s guide" % (i + 1, len(heroes), h["shortName"]), flush=True)
+            continue
         try:
             vsd = hero_vs(h["id"], week_ts, args.cache)
             vs = vs_line(vsd)
