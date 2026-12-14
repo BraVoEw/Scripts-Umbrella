@@ -72,6 +72,7 @@ GUIDE_EARLY_COST = 1000
 GUIDE_EARLY_TM = 720
 GUIDE_ALIAS = {"item_mango": "item_enchanted_mango"}
 FULL_CRON = "0 3 * * 1,4"
+FULL_AGE = 3 * 86400
 SIT_MAX = 12
 BUY_SHARE = 0.02
 BUY_COST = 1000
@@ -1141,16 +1142,19 @@ def main():
     now = int(time.time())
     if args.decide:
         win = pick_window(now, args.weeks)
-        old = ""
+        old, old_at = "", 0
         if args.version_file and os.path.exists(args.version_file):
             with open(args.version_file, encoding="utf-8") as f:
-                old = f.read().split("\t")[0].strip()
-        run = args.event != "schedule" or args.schedule == FULL_CRON or not old or old != win["name"]
+                parts = f.read().split("\t")
+            old = parts[0].strip()
+            old_at = int(parts[1]) if len(parts) > 1 and parts[1].strip().isdigit() else 0
+        stale = now - old_at >= FULL_AGE
+        run = args.event != "schedule" or args.schedule == FULL_CRON or not old or old != win["name"] or stale
         out = os.environ.get("GITHUB_OUTPUT")
         if out:
             with open(out, "a", encoding="utf-8") as f:
                 f.write("run=%s\n" % ("true" if run else "false"))
-        print("patch", win["name"], "from", win["src"], "stored", old or "none", "run", run)
+        print("patch", win["name"], "from", win["src"], "stored", old or "none", "age %.1f d" % ((now - old_at) / 86400), "run", run)
         return 0
     c = constants()
     win = pick_window(now, args.weeks, c)
