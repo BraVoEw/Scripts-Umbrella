@@ -4,7 +4,7 @@
 
 Скрипт для Umbrella (Dota 2). Показывает в магазине сборку на твоего героя и роль по свежим пабам высокого рейтинга, а сверху подсказывает, что собрать против конкретных врагов в этой игре и зачем.
 
-**[Скачать последнюю версию](https://github.com/BraVoEw/Scripts-Umbrella/releases/download/build-brain-v2.7.1/build_brain.lua)**
+**[Скачать последнюю версию](https://github.com/BraVoEw/Scripts-Umbrella/releases/download/build-brain-v2.8.0/build_brain.lua)**
 
 ## Что умеет
 
@@ -35,9 +35,14 @@
 
 Если тебя в основном бьют магией или ты часто стоишь в контроле, скрипт это заметит и подскажет защиту.
 
+**Оформление Draft Helper** (Настройки → Оформление): другое окно целиком, а не только цвета. Слева баны и обе команды, справа советы на пик с кнопкой «Пикнуть», на сборке баннер героя и следующий предмет. Свой фон (Графит, Полночь, OLED) и 6 акцентов. Панель в магазине остаётся как есть, вернуть Build Brain можно там же.
+
+**Режимы игры**: All Pick, Ranked, Turbo, Captains Mode, Reverse CM, Random Draft, Single Draft и другие. В Captains Mode пики и баны читаются с доски CM, а вместо «Пикнуть» кнопка «Предложить» капитану. Текущий режим виден в шапке окна.
+
 ## Откуда сборки
 
 - Сборки считаются по матчам Божества и Титана на текущем патче, данные STRATZ. Текущий патч берётся из официального списка патчей Dota, способности и таланты героев из файлов игры.
+- В настройках можно выбрать, откуда брать сборки: STRATZ (по умолчанию) или OpenDota. Если у выбранного источника нет данных по герою, берётся другой.
 - Пока STRATZ не видит что-то новое из патча (способность или предмет), эта часть берётся из про-матчей OpenDota.
 - Новый герой, которого STRATZ ещё не знает, получает сборку из гайда Valve, пока по нему не наберутся игры.
 - Робот на GitHub пересобирает их два раза в неделю, а после нового патча, как только наберутся игры.
@@ -57,7 +62,7 @@
 
 ## Настройки
 
-В меню Umbrella: «Включить», клавиша окна и кнопка нашего Telegram канала. Остальное в самом окне на вкладке «Настройки»: роль, ранг для винрейта героев (выбранный ранг и выше), режим игры, свои герои, автобай, шард в сборке, стиль окна, панель на стадии пиков, панель в магазине и размер окна.
+В меню Umbrella: «Включить», клавиша окна и кнопка нашего Telegram канала. Остальное в самом окне на вкладке «Настройки»: роль, ранг для винрейта героев (выбранный ранг и выше), режим игры, свои герои, автобай, шард в сборке, источник сборок, оформление (Build Brain или Draft Helper), стиль окна, панель на стадии пиков, панель в магазине и размер окна.
 
 ## Обновления
 
@@ -68,6 +73,7 @@
 - Данные о сборках, ролях и матчапах: [STRATZ](https://stratz.com).
 - Локализация меню сделана на библиотеке qLocalization от qfun (qfun_g9s), она встроена в файл скрипта.
 - Часть логики сборок в 2.4.0 (шард, две сборки, поздние предметы) пришла из форка, который прислал один из игроков.
+- Оформление Draft Helper сделано в честь скрипта Draft Helper и его автора, который привёл к нам своих игроков.
 
 ---
 
@@ -75,7 +81,7 @@
 
 Umbrella script for Dota 2. Shows a build for your hero and role in the shop, based on fresh high-MMR pubs, and tells you what to buy against your actual enemies in this game and why.
 
-**[Download the latest version](https://github.com/BraVoEw/Scripts-Umbrella/releases/download/build-brain-v2.7.1/build_brain.lua)**
+**[Download the latest version](https://github.com/BraVoEw/Scripts-Umbrella/releases/download/build-brain-v2.8.0/build_brain.lua)**
 
 ### Features
 
@@ -90,6 +96,9 @@ Umbrella script for Dota 2. Shows a build for your hero and role in the shop, ba
 - Skip or replace any item of the build from its hover card, and remember the choice for the hero. Item minutes follow your real income, Turbo gets its own minutes.
 - Your own hero pool: mark the heroes you play and the draft shows your 2 best of them on top of the meta picks.
 - A short first-run setup (role, heroes, game mode) and window styles: Scoreboard, Mono, Gold, Ruby, plus two full themes, Midnight (dark blue) and Paper (light).
+- A Draft Helper look (Settings, Look): a whole different window, not just colors. Bans and both teams on the left, pick advice with a Pick button on the right, a hero banner and the next item on the build tab. Its own backgrounds (Graphite, Midnight, OLED) and 6 accents. The shop panel stays the same, switch back to Build Brain in the same place.
+- Game modes: All Pick, Ranked, Turbo, Captains Mode, Reverse CM, Random Draft, Single Draft and more. In Captains Mode picks and bans are read from the CM board and the Pick button becomes Suggest. The current mode shows in the window header.
+- Choose where builds come from in Settings: STRATZ (default) or OpenDota. If the chosen source has no data for a hero, the other one is used.
 - Live counters: when an enemy buys an item like Butterfly, the counter (for example MKB) moves into your build as the next item.
 - Builds come from Divine and Immortal matches on the current patch, matchups from Legend to Immortal pubs over two weeks (STRATZ data). A GitHub bot rebuilds them twice a week and after a new patch, the script checks for a new file hourly, through the jsDelivr mirror when GitHub is not reachable.
 
@@ -107,4 +116,4 @@ The script checks GitHub for a new version on every start and then hourly. With 
 
 ### Credits
 
-Build, role and matchup data by [STRATZ](https://stratz.com). Menu localization uses the qLocalization library by qfun (qfun_g9s), embedded in the script file.
+Build, role and matchup data by [STRATZ](https://stratz.com). Menu localization uses the qLocalization library by qfun (qfun_g9s), embedded in the script file. The Draft Helper look is a thank-you to the Draft Helper script and its author, who brought their players over to us.

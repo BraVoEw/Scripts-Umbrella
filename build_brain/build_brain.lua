@@ -649,6 +649,44 @@ local localization = qLocalization.new({
 		bb_style_3 = "Ruby",
 		bb_style_4 = "Midnight",
 		bb_style_5 = "Paper",
+		bb_set_src = "Builds from",
+		bb_src_0 = "STRATZ",
+		bb_src_1 = "OpenDota",
+		bb_set_look = "Look",
+		bb_look_0 = "Build Brain",
+		bb_look_1 = "Draft Helper",
+		bb_set_dh_bg = "Background",
+		bb_dhbg_0 = "Graphite",
+		bb_dhbg_1 = "Midnight",
+		bb_dhbg_2 = "OLED",
+		bb_set_dh_acc = "Accent",
+		bb_dhacc_0 = "Blue",
+		bb_dhacc_1 = "Purple",
+		bb_dhacc_2 = "Pink",
+		bb_dhacc_3 = "Orange",
+		bb_dhacc_4 = "Teal",
+		bb_dhacc_5 = "Green",
+		bb_dh_pick_title = "Your pick",
+		bb_dh_bans = "BANS",
+		bb_dh_ours = "your team",
+		bb_dh_theirs = "enemies",
+		bb_dh_empty = "Empty",
+		bb_dh_you = "Your pick",
+		bb_dh_pick = "Pick",
+		bb_dh_suggest = "Suggest",
+		bb_dh_build = "Build",
+		bb_dh_chance = "Chance",
+		bb_dh_next = "NEXT ITEM",
+		bb_dh_of = "%s / %s gold",
+		bb_gm_1 = "All Pick",
+		bb_gm_2 = "Captains Mode",
+		bb_gm_3 = "Random Draft",
+		bb_gm_4 = "Single Draft",
+		bb_gm_5 = "All Random",
+		bb_gm_8 = "Reverse Captains Mode",
+		bb_gm_16 = "Captains Draft",
+		bb_gm_22 = "Ranked All Pick",
+		bb_gm_23 = "Turbo",
 		bb_need = "%s gold to go",
 		bb_enough = "Enough gold",
 		bb_status_link = "Opening in your browser",
@@ -658,8 +696,9 @@ local localization = qLocalization.new({
 		bb_news_head = "Build Brain %s",
 		bb_news_title = "What's new",
 		bb_news_sub = "The main things in this version",
-		bb_news_50 = "New hero Bex: build from the Valve guide until stats come in",
-		bb_news_51 = "Counter items against Bex: his madness, roots and summons",
+		bb_news_52 = "New Draft Helper look: Settings, Look. Shop panel stays the same",
+		bb_news_53 = "Captains Mode: picks and bans are read from the board, the mode shows in the header",
+		bb_news_54 = "Choose where builds come from: STRATZ or OpenDota",
 		bb_news_tg = "Telegram channel",
 		bb_news_ok = "Got it",
 		bb_news_note = "News, test builds and giveaways go there first",
@@ -1170,6 +1209,44 @@ local localization = qLocalization.new({
 		bb_style_3 = "Рубин",
 		bb_style_4 = "Полночь",
 		bb_style_5 = "Бумага",
+		bb_set_src = "Сборки из",
+		bb_src_0 = "STRATZ",
+		bb_src_1 = "OpenDota",
+		bb_set_look = "Оформление",
+		bb_look_0 = "Build Brain",
+		bb_look_1 = "Draft Helper",
+		bb_set_dh_bg = "Фон",
+		bb_dhbg_0 = "Графит",
+		bb_dhbg_1 = "Полночь",
+		bb_dhbg_2 = "OLED",
+		bb_set_dh_acc = "Акцент",
+		bb_dhacc_0 = "Синий",
+		bb_dhacc_1 = "Фиолетовый",
+		bb_dhacc_2 = "Розовый",
+		bb_dhacc_3 = "Оранжевый",
+		bb_dhacc_4 = "Бирюзовый",
+		bb_dhacc_5 = "Зелёный",
+		bb_dh_pick_title = "Твой пик",
+		bb_dh_bans = "БАНЫ",
+		bb_dh_ours = "твоя команда",
+		bb_dh_theirs = "враги",
+		bb_dh_empty = "Пусто",
+		bb_dh_you = "Твой пик",
+		bb_dh_pick = "Пикнуть",
+		bb_dh_suggest = "Предложить",
+		bb_dh_build = "Сборка",
+		bb_dh_chance = "Шанс",
+		bb_dh_next = "СЛЕДУЮЩИЙ ПРЕДМЕТ",
+		bb_dh_of = "%s / %s золота",
+		bb_gm_1 = "All Pick",
+		bb_gm_2 = "Captains Mode",
+		bb_gm_3 = "Random Draft",
+		bb_gm_4 = "Single Draft",
+		bb_gm_5 = "All Random",
+		bb_gm_8 = "Reverse Captains Mode",
+		bb_gm_16 = "Captains Draft",
+		bb_gm_22 = "Рейтинговый All Pick",
+		bb_gm_23 = "Турбо",
 		bb_need = "не хватает %s",
 		bb_enough = "Хватает золота",
 		bb_status_link = "Открываю в браузере",
@@ -1179,8 +1256,9 @@ local localization = qLocalization.new({
 		bb_news_head = "Build Brain %s",
 		bb_news_title = "Что нового",
 		bb_news_sub = "Главное в этой версии",
-		bb_news_50 = "Новый герой Bex: сборка по гайду Valve, пока нет статистики",
-		bb_news_51 = "Контр-предметы против Bex: безумие, руты и его твари",
+		bb_news_52 = "Новое оформление Draft Helper: Настройки, Оформление. Магазин не меняется",
+		bb_news_53 = "Captains Mode: пики и баны читаются с доски, режим игры виден в шапке",
+		bb_news_54 = "Можно выбрать, откуда брать сборки: STRATZ или OpenDota",
 		bb_news_tg = "Telegram канал",
 		bb_news_ok = "Понятно",
 		bb_news_note = "Новости, тестовые версии и розыгрыши сначала там",
@@ -1518,11 +1596,11 @@ local K = {
 	START_MAX = 5,
 	GPM_DEFAULT = { 600, 620, 520, 380, 320 },
 	IDENTIFIER = "build_brain",
-	VERSION = "2.7.1",
-	NEWS_VER = "2.7.1",
+	VERSION = "2.8.0",
+	NEWS_VER = "2.8.0",
 	STYLES = { { 255, 90, 44, 0 }, { 242, 242, 242, 0 }, { 217, 180, 95, 0 }, { 229, 72, 77, 1 }, { 56, 189, 248, 0, "night" }, { 214, 84, 16, 1, "paper" } },
 	LINKS = { tg = "https://t.me/+JYe25eMFs7tkYjky" },
-	NEWS = { "bb_news_50", "bb_news_51" },
+	NEWS = { "bb_news_52", "bb_news_53", "bb_news_54" },
 	NEWS_W = 420,
 	CHAT_BAN_TTL = 900,
 	VISION = { "item_dust", "item_ward_sentry", "item_ward_observer" },
@@ -1795,12 +1873,25 @@ local K = {
 		Enum.ModifierState.MODIFIER_STATE_SILENCED,
 		Enum.ModifierState.MODIFIER_STATE_ROOTED,
 	},
+	CM_SIDES = { [2] = "Radiant", [3] = "Dire" },
+	GM_NAMES = { [1] = true, [2] = true, [3] = true, [4] = true, [5] = true, [8] = true, [16] = true, [22] = true, [23] = true },
+	DH = { W = 1100, H = 716, SIDE = 448, BAR = 52, X = 22, TOP = 76, R = 16 },
+	DH_ACC = { { 10, 132, 255 }, { 191, 90, 242 }, { 255, 55, 95 }, { 255, 159, 10 }, { 48, 176, 199 }, { 48, 209, 88 } },
+	DH_BG = {
+		{ BG = { 15, 15, 16 }, SIDE = { 22, 22, 24 }, BAR = { 26, 26, 28 }, SLOT = { 28, 28, 30 }, PANEL = { 44, 44, 46 } },
+		{ BG = { 11, 13, 20 }, SIDE = { 16, 19, 29 }, BAR = { 20, 24, 35 }, SLOT = { 25, 30, 44 }, PANEL = { 38, 44, 62 } },
+		{ BG = { 0, 0, 0 }, SIDE = { 8, 8, 9 }, BAR = { 12, 12, 13 }, SLOT = { 22, 22, 24 }, PANEL = { 36, 36, 38 } },
+	},
 	SETTINGS = {
 		{ key = "rank", title = "bb_set_rank", count = 9, default = 0, label = "bb_rank_", skip = { [1] = true }, group = "game" },
 		{ key = "role", title = "bb_set_role", count = 6, default = 0, label = "bb_role_", group = "game" },
 		{ key = "mode", title = "bb_set_mode", count = 3, default = 0, label = "bb_mode_", group = "game" },
+		{ key = "src", title = "bb_set_src", count = 2, default = 0, label = "bb_src_", group = "game" },
 		{ key = "auto", title = "bb_set_auto", count = 2, default = 1, flag = true, group = "win" },
-		{ key = "style", title = "bb_set_style", count = 6, default = 0, label = "bb_style_", group = "win" },
+		{ key = "look", title = "bb_set_look", count = 2, default = 0, label = "bb_look_", group = "win" },
+		{ key = "style", title = "bb_set_style", count = 6, default = 0, label = "bb_style_", group = "win", look = 0 },
+		{ key = "dh_bg", title = "bb_set_dh_bg", count = 3, default = 0, label = "bb_dhbg_", group = "win", look = 1 },
+		{ key = "dh_acc", title = "bb_set_dh_acc", count = 6, default = 0, label = "bb_dhacc_", group = "win", look = 1 },
 		{ key = "scale", title = "bb_set_scale", count = 5, default = 1, values = { 90, 100, 110, 120, 130 }, group = "win" },
 		{ key = "shop", title = "bb_set_shop", count = 2, default = 1, flag = true, group = "shop" },
 		{ key = "shard", title = "bb_set_shard", count = 2, default = 1, flag = true, group = "shop" },
@@ -1809,8 +1900,8 @@ local K = {
 	},
 	SET_GROUPS = {
 		{ key = "game", side = 1 },
-		{ key = "win", side = 1 },
 		{ key = "shop", side = 2 },
+		{ key = "win", side = 2 },
 	},
 }
 
@@ -1818,6 +1909,7 @@ local C = {
 	WHITE = Color(255, 255, 255),
 	BG_BOTTOM = Color(255, 255, 255, 0),
 	EDGE = Color(255, 255, 255, 20),
+	FADE = Color(0, 0, 0, 0),
 	CARD = Color(29, 29, 32, 255),
 	ACCENT = Color(229, 72, 77),
 	SHOP_DONE = Color(255, 255, 255, 120),
@@ -2501,6 +2593,81 @@ local function valid_hero(id)
 	return type(unit) == "string" and unit:find("^npc_dota_hero_") ~= nil
 end
 
+SYN.cm = { board = nil, slots = {}, retry = 0 }
+
+function SYN.cm_board()
+	local okm, gm = pcall(GameRules.GetGameMode)
+	if not okm or (gm ~= Enum.GameMode.DOTA_GAMEMODE_CM and gm ~= Enum.GameMode.DOTA_GAMEMODE_REVERSE_CM) then return nil end
+	local c = SYN.cm
+	if c.board and c.board:IsValid() then return c.board end
+	if state.clock < c.retry then return nil end
+	c.retry = state.clock + 1
+	local okp, pre = pcall(Panorama.GetPanelByName, "PreGame", false)
+	if not okp or not pre then return nil end
+	local okb, board = pcall(pre.FindChildTraverse, pre, "CaptainsModePicksBans")
+	c.board, c.slots = okb and board or nil, {}
+	if c.board then log("cm board found") end
+	return c.board
+end
+
+function SYN.cm_hero(slot_id)
+	local c = SYN.cm
+	local e = c.slots[slot_id]
+	if not e or not e.panel:IsValid() or not e.img:IsValid() then
+		local p = c.board:FindChildTraverse(slot_id)
+		local img = p and p:FindChildTraverse("HeroImage")
+		if not img then return nil end
+		e = { panel = p, img = img }
+		c.slots[slot_id] = e
+	end
+	if not e.panel:HasClass("HeroPickLocked") then return nil end
+	local name = (e.img:GetImageSrc() or ""):match("npc_dota_hero_[%w_]+")
+	if not name then return nil end
+	name = name:gsub("_png$", ""):gsub("_persona%d+$", ""):gsub("_alt%d+$", "")
+	local id = hero_id(name)
+	return id and valid_hero(id) and id or nil
+end
+
+function SYN.cm_fill(ours, theirs, bans, my_team)
+	if not SYN.cm_board() then return end
+	local banned = {}
+	for _, b in ipairs(bans) do banned[b] = true end
+	for team, side in pairs(K.CM_SIDES) do
+		local list = team == my_team and ours or theirs
+		local have = {}
+		for _, e in ipairs(list) do
+			if e.id then have[e.id] = true end
+		end
+		for i = 1, 5 do
+			local id = SYN.cm_hero(side .. "Pick" .. i)
+			if id and not have[id] then
+				have[id] = true
+				local slot
+				for _, e in ipairs(list) do
+					if not slot and not e.id and not e.me then slot = e end
+				end
+				if not slot then
+					for _, e in ipairs(list) do
+						if not slot and not e.id then slot = e end
+					end
+				end
+				if slot then
+					slot.id, slot.cm = id, true
+				elseif #list < 5 then
+					list[#list + 1] = { id = id, slot = 10 + i, flags = 0, cm = true }
+				end
+			end
+		end
+		for i = 1, 7 do
+			local id = SYN.cm_hero(side .. "Ban" .. i)
+			if id and not banned[id] then
+				banned[id] = true
+				bans[#bans + 1] = id
+			end
+		end
+	end
+end
+
 local function read_draft()
 	local d = state.draft
 	local okm, me = pcall(Players.GetLocal)
@@ -2550,6 +2717,8 @@ local function read_draft()
 			if valid_hero(bid) then bans[#bans + 1] = bid end
 		end
 	end
+	local okcm, cm = pcall(SYN.cm_fill, ours, theirs, bans, my_team)
+	if not okcm then log("cm board: " .. tostring(cm)) end
 	for bid, at in pairs(state.chat_bans) do
 		if state.clock - at > K.CHAT_BAN_TTL then
 			state.chat_bans[bid] = nil
@@ -2564,7 +2733,7 @@ local function read_draft()
 	table.sort(bans)
 	local my_hero = nil
 	for _, e in ipairs(ours) do
-		if e.me then my_hero = e.id end
+		if e.me and not e.cm then my_hero = e.id end
 	end
 	local game_state = GameRules.GetGameState()
 	d.ours, d.theirs, d.bans, d.my_team, d.my_hero, d.my_pos, d.my_flags = ours, theirs, bans, my_team, my_hero, my_pos, my_flags
@@ -3001,8 +3170,12 @@ local function role_route(id)
 	if not id then return nil end
 	local pos, how = build_position(id)
 	local unit = hero_unit(id)
-	local sz = sz_load(id)
-	local role = sz and sz_route(sz, pos, unit)
+	local src = setting("src")
+	local role = src == 1 and od_route(id, pos) or nil
+	if not role then
+		local sz = sz_load(id)
+		role = sz and sz_route(sz, pos, unit)
+	end
 	if not role then
 		local pt = unit and pt_load(unit)
 		role = (pt and pt_route(pt, pos)) or od_route(id, pos)
@@ -4768,7 +4941,7 @@ local function want_data()
 	local view = state.view
 	local build_id = d.my_hero or state.preview_hero or (view and view.best[1] and view.best[1].id)
 	want_pop(build_id)
-	if not sz_load(build_id) then want_rb(build_id) end
+	if setting("src") == 1 or not sz_load(build_id) then want_rb(build_id) end
 	local role = view and view.role
 	if role and role.fork and d.my_hero and view.edit_id == d.my_hero then EDIT.bt_want(d.my_hero, role.fork) end
 end
@@ -5212,6 +5385,11 @@ local N = {
 	TG = Color(42, 171, 238),
 	TG_HOT = Color(74, 186, 244),
 	TEXT_ON = Color(255, 255, 255),
+	SIDE = Color(12, 12, 13, 255),
+	BAR = Color(0, 0, 0, 255),
+	FILL = Color(255, 255, 255, 20),
+	THUMB = Color(60, 60, 64, 255),
+	EDGE = Color(32, 32, 34, 255),
 	X = 28,
 	TOP = 80,
 	HEAD = 56,
@@ -5369,7 +5547,8 @@ function W.skeleton(x, y, w, h, i)
 end
 
 W.st = { key = nil, from = nil, to = nil, at = -10, done = true, pals = {} }
-W.ST_FIELDS = { "ACCENT", "ACCENT_HOT", "ACCENT_SOFT", "INK", "BG", "PANEL", "SLOT", "LINE", "HOT", "TEXT", "MUTED", "DIM", "TRACK", "WIN", "LOSE", "DONE", "SHADE", "PURE" }
+W.ST_FIELDS = { "ACCENT", "ACCENT_HOT", "ACCENT_SOFT", "INK", "BG", "PANEL", "SLOT", "LINE", "HOT", "TEXT", "MUTED", "DIM", "TRACK", "WIN", "LOSE", "DONE", "SHADE", "PURE", "SIDE", "BAR", "FILL", "THUMB", "EDGE" }
+W.BAHN = { fonts.d500, fonts.d600, fonts.d700 }
 W.BASE = {}
 for _, f in ipairs(W.ST_FIELDS) do W.BASE[f] = N[f] end
 W.THEMES = {
@@ -5407,9 +5586,45 @@ W.THEMES = {
 	},
 }
 
+function W.dh_pal(i)
+	local bg = K.DH_BG[(i - 100) // 10 + 1] or K.DH_BG[1]
+	local a = K.DH_ACC[(i - 100) % 10 + 1] or K.DH_ACC[1]
+	local r, g, b = a[1], a[2], a[3]
+	return {
+		BG = Color(bg.BG[1], bg.BG[2], bg.BG[3], 255),
+		SIDE = Color(bg.SIDE[1], bg.SIDE[2], bg.SIDE[3], 255),
+		BAR = Color(bg.BAR[1], bg.BAR[2], bg.BAR[3], 255),
+		SLOT = Color(bg.SLOT[1], bg.SLOT[2], bg.SLOT[3], 255),
+		PANEL = Color(bg.PANEL[1], bg.PANEL[2], bg.PANEL[3], 255),
+		LINE = Color(84, 84, 88, 90),
+		HOT = Color(255, 255, 255, 14),
+		TEXT = Color(255, 255, 255),
+		MUTED = Color(152, 152, 159),
+		DIM = Color(92, 92, 98),
+		TRACK = Color(120, 120, 128, 82),
+		WIN = Color(48, 209, 88),
+		LOSE = Color(255, 69, 58),
+		DONE = Color(255, 255, 255, 92),
+		SHADE = Color(0, 0, 0, 170),
+		PURE = Color(235, 235, 245),
+		ACCENT = Color(r, g, b),
+		ACCENT_HOT = Color(math.floor(r + (255 - r) * 0.18 + 0.5), math.floor(g + (255 - g) * 0.18 + 0.5), math.floor(b + (255 - b) * 0.18 + 0.5)),
+		ACCENT_SOFT = Color(r, g, b, 70),
+		INK = Color(255, 255, 255),
+		FILL = Color(118, 118, 128, 61),
+		THUMB = Color(99, 99, 102, 255),
+		EDGE = Color(255, 255, 255, 20),
+	}
+end
+
 function W.style_pal(i)
 	local pal = W.st.pals[i]
 	if pal then return pal end
+	if i >= 100 then
+		pal = W.dh_pal(i)
+		W.st.pals[i] = pal
+		return pal
+	end
 	local s = K.STYLES[i + 1] or K.STYLES[1]
 	local r, g, b = s[1], s[2], s[3]
 	local theme = s[5] and W.THEMES[s[5]] or K.NONE
@@ -5426,7 +5641,13 @@ end
 function W.style_tick()
 	local st = W.st
 	local key = setting("style")
+	if setting("look") == 1 then key = 100 + setting("dh_bg") * 10 + setting("dh_acc") end
 	if key ~= st.key then
+		W.dh = key >= 100
+		local dh = K.DH
+		N.X, N.TOP, N.HEAD, N.R = W.dh and dh.X or 28, W.dh and dh.TOP or 80, W.dh and dh.BAR or 56, W.dh and dh.R or 18
+		fonts.d500, fonts.d600, fonts.d700 = W.dh and fonts.w500 or W.BAHN[1], W.dh and fonts.w600 or W.BAHN[2], W.dh and fonts.w700 or W.BAHN[3]
+		state.sizes, state.fits, state.wraps = {}, {}, {}
 		local now = {}
 		for _, f in ipairs(W.ST_FIELDS) do now[f] = N[f] end
 		st.from, st.to = now, W.style_pal(key)
@@ -5495,23 +5716,7 @@ function W.header(w)
 	local right = tgx - 16
 	local room = right - x - 4
 	if room < 60 then return end
-	local busy = (state.net.busy and L("bb_status_loading")) or (state.net.offline and L("bb_status_offline"))
-	local info
-	if win.status then
-		info = win.status
-	elseif busy and win.tab ~= "build" then
-		info = busy
-	elseif win.tab == "build" and view and view.gold then
-		info = "GPM " .. W.count("hdr_gpm", math.floor(view.gpm_life or view.gpm or 0))
-	else
-		local rank, pos = setting("rank"), my_position()
-		local key = rank * 10 + (tonumber(pos) or 0)
-		if win.info_key ~= key then
-			win.info_key = key
-			win.info = L("bb_rank_" .. rank) .. " · " .. L("bb_role") .. " " .. L("bb_role_" .. pos)
-		end
-		info = win.info
-	end
+	local info = W.info_text()
 	text(fonts.w500, 13, fit(fonts.w500, 13, info, room), right, 21, N.MUTED, "right")
 end
 
@@ -6388,7 +6593,7 @@ function W.draw_tip()
 	if not t then return end
 	W.tip = nil
 	local tw = measure(fonts.w500, 13, t.text) + 20
-	local tx = math.max(6, math.min(K.WIN_W - 6 - tw, t.x - tw / 2))
+	local tx = math.max(6, math.min((W.ww or K.WIN_W) - 6 - tw, t.x - tw / 2))
 	rect(tx, t.y, tw, 28, N.PANEL, 8)
 	frame_line(tx, t.y, tw, 28, N.LINE, 8)
 	text(fonts.w500, 13, t.text, tx + tw / 2, t.y + 6, N.TEXT, "center")
@@ -6424,7 +6629,7 @@ function W.hero_grid(x, y, w, cell, kind)
 	local t = W.grid_tip
 	if t then
 		local tw = measure(fonts.w600, 13, t.name) + 18
-		local tx = math.max(6, math.min(K.WIN_W - 6 - tw, t.x - tw / 2))
+		local tx = math.max(6, math.min((W.ww or K.WIN_W) - 6 - tw, t.x - tw / 2))
 		rect(tx, t.y - 30, tw, 26, N.PANEL, 8)
 		frame_line(tx, t.y - 30, tw, 26, N.LINE, 8)
 		text(fonts.w600, 13, t.name, tx + tw / 2, t.y - 25, N.TEXT, "center")
@@ -6469,8 +6674,9 @@ function W.settings(w, h)
 		if ry > top then ry = ry + 20 end
 		text(fonts.w600, 13, L("bb_setg_" .. g.key), rx, ry, N.ACCENT)
 		ry = ry + 24
+		local look = setting("look")
 		for _, s in ipairs(K.SETTINGS) do
-			if s.group == g.key then
+			if s.group == g.key and (s.look == nil or s.look == look) then
 				local hot = s.values and 0 or W.set_row("set_" .. s.key, rx, ry, half, rh)
 				if s.values then rect(rx, ry + rh - 1, half, 1, N.LINE) end
 				local value = setting(s.key)
@@ -7000,7 +7206,7 @@ function W.team_item(it, m, ix, iy, iw, ih, key)
 	button("team", ix, iy, iw, ih, #acts)
 	if hot > 0.5 then
 		local tip = item_title(it.name) .. ": " .. tostring(it.why)
-		W.tip = { text = fit(fonts.w500, 13, tip, K.WIN_W - 80), x = ix + iw / 2, y = iy + ih + 8 }
+		W.tip = { text = fit(fonts.w500, 13, tip, (W.ww or K.WIN_W) - 80), x = ix + iw / 2, y = iy + ih + 8 }
 	end
 end
 
@@ -7073,6 +7279,7 @@ function W.team_tab(w, h)
 end
 
 function W.tab(name, w, h)
+	if W.dh then return W.dh_tab(name, w, h) end
 	if name == "draft" then
 		W.draft(w, h)
 	elseif name == "build" then
@@ -7081,6 +7288,442 @@ function W.tab(name, w, h)
 		W.fight(w, h)
 	elseif name == "team" then
 		W.team_tab(w, h)
+	else
+		W.settings(w, h)
+	end
+end
+
+function W.size()
+	if W.dh then return K.DH.W, K.DH.H end
+	return K.WIN_W, K.WIN_H
+end
+
+function W.mode_label()
+	local okm, gm = pcall(GameRules.GetGameMode)
+	gm = okm and math.tointeger(gm) or 0
+	if not K.GM_NAMES[gm] then return nil end
+	return L("bb_gm_" .. gm)
+end
+
+function W.dh_cm()
+	local okm, gm = pcall(GameRules.GetGameMode)
+	return okm and (gm == Enum.GameMode.DOTA_GAMEMODE_CM or gm == Enum.GameMode.DOTA_GAMEMODE_REVERSE_CM)
+end
+
+function W.dh_shell(w, h)
+	local r, top, side = K.DH.R, K.DH.BAR, K.DH.SIDE
+	shadow(0, 0, w, h, r, 30)
+	rect(0, 0, w, h, N.BG, r)
+	local tab = state.win.tab
+	if tab == "draft" or tab == "build" or tab == "team" then
+		rect(0, top, side, h - top, N.SIDE, r)
+		rect(0, top, side, r, N.SIDE)
+		rect(side - r, top, r, h - top, N.SIDE)
+		rect(side, top, 1, h - top, N.SHADE)
+	end
+	frame_line(0, 0, w, h, N.EDGE, r)
+end
+
+function W.dh_icon_btn(key, glyph, size, x, y, on, kind, value)
+	local bx, by, bw, bh, hot = W.btn(key, x, y, 32, 28)
+	if on or hot > 0.01 then rect(bx, by, bw, bh, on and N.FILL or alpha(N.HOT, hot), 7) end
+	W.glyph(glyph, size, bx + bw / 2, by + bh / 2, on and N.TEXT or mix(N.MUTED, N.TEXT, hot))
+	button(kind, x, y, 32, 28, value)
+	return hot
+end
+
+function W.dh_header(w)
+	local win, view = state.win, state.view
+	local hb, r = K.DH.BAR, K.DH.R
+	button("header", 0, 0, w, hb)
+	rect(0, 0, w, hb, N.BAR, r)
+	rect(0, hb - r, w, r, N.BAR)
+	rect(0, hb, w, 1, N.SHADE)
+	local title = L("bb_title")
+	text(fonts.w700, 16, title, 22, 16, N.TEXT)
+	local x = 22 + measure(fonts.w700, 16, title) + 14
+	rect(x, 20, 1, 13, N.LINE)
+	x = x + 15
+	local sw = 84
+	local n = #W.TABS
+	rect(x, 11, n * sw + 4, 30, N.FILL, 9)
+	local cur
+	for i, t in ipairs(W.TABS) do
+		if win.tab == t then cur = i end
+	end
+	local ta = tween("dh_tab_a", cur and 1 or 0, 14)
+	if cur then W.dh_tx = tween("dh_tab_x", x + 2 + (cur - 1) * sw, 16) end
+	if ta > 0.01 and W.dh_tx then rect(W.dh_tx, 13, sw, 26, alpha(N.THUMB, ta), 7) end
+	for i, t in ipairs(W.TABS) do
+		local bx = x + 2 + (i - 1) * sw
+		local hot = hover_t("tab_" .. t, bx, 11, sw, 30)
+		local on = win.tab == t
+		local f = on and fonts.w600 or fonts.w500
+		text(f, 13, fit(f, 13, L("bb_tab_" .. t), sw - 10), bx + sw / 2, 18, on and N.TEXT or mix(N.MUTED, N.TEXT, hot), "center")
+		button("tab", bx, 11, sw, 30, t)
+	end
+	x = x + n * sw + 4 + 18
+	local cx = w - 44
+	W.dh_icon_btn("close", K.CLOSE, 13, cx, 12, false, "close")
+	local gx = cx - 36
+	W.dh_icon_btn("gear", K.TAB_ICONS.settings, 15, gx, 12, win.tab == "settings", "tab", "settings")
+	if UPD.st == "available" or UPD.st == "done" then dot(gx + 26, 16, 3.5, N.ACCENT) end
+	local tx = gx - 36
+	local th = W.dh_icon_btn("tg", K.TG_ICON, 13, tx, 12, false, "link", "tg")
+	if th > 0.5 then W.tip = { text = L("bb_menu_tg"), x = tx + 16, y = hb + 6 } end
+	local right = tx - 12
+	local room = right - x
+	if room < 60 then return end
+	local chance = win.tab == "draft" and view and view.chance
+	if chance and not win.status then
+		local shown = tween("dh_chance", chance, 5)
+		local num = math.floor(shown + 0.5) .. "%"
+		local nw = measure(fonts.w600, 17, num)
+		text(fonts.w600, 17, num, right, 16, shown >= 50 and N.WIN or N.LOSE, "right")
+		text(fonts.w500, 13, L("bb_dh_chance"), right - nw - 8, 19, N.MUTED, "right")
+		right = right - nw - 8 - measure(fonts.w500, 13, L("bb_dh_chance")) - 18
+		room = right - x
+		if room < 60 then return end
+	end
+	local info = W.info_text()
+	if info then text(fonts.w500, 13, fit(fonts.w500, 13, info, room), right, 19, N.MUTED, "right") end
+end
+
+function W.info_text()
+	local win, view = state.win, state.view
+	local busy = (state.net.busy and L("bb_status_loading")) or (state.net.offline and L("bb_status_offline"))
+	if win.status then return win.status end
+	if busy and win.tab ~= "build" then return busy end
+	if win.tab == "build" and view and view.gold then
+		return "GPM " .. W.count("hdr_gpm", math.floor(view.gpm_life or view.gpm or 0))
+	end
+	local rank, pos = setting("rank"), my_position()
+	local okm, gm = pcall(GameRules.GetGameMode)
+	gm = okm and math.tointeger(gm) or 0
+	local key = gm * 1000 + rank * 10 + (tonumber(pos) or 0)
+	if win.info_key ~= key then
+		win.info_key = key
+		local s = L("bb_rank_" .. rank) .. " · " .. L("bb_role") .. " " .. L("bb_role_" .. pos)
+		local mode = W.mode_label()
+		win.info = mode and (mode .. " · " .. s) or s
+	end
+	return win.info
+end
+
+function W.dh_chip(label, x, y, bg, fg)
+	local tw = measure(fonts.w600, 12, label) + 18
+	rect(x, y, tw, 22, bg, 6)
+	text(fonts.w600, 12, label, x + 9, y + 4, fg)
+	return x + tw + 6
+end
+
+function W.dh_btn(key, label, x, y, w, h, main, kind, value)
+	local bx, by, bw, bh, hot = W.btn(key, x, y, w, h)
+	if main then
+		rect(bx, by, bw, bh, mix(N.ACCENT, N.ACCENT_HOT, hot), 8)
+	else
+		rect(bx, by, bw, bh, N.TRACK, 8)
+		if hot > 0.01 then rect(bx, by, bw, bh, alpha(N.HOT, hot), 8) end
+	end
+	local s = fit(fonts.w500, 14, label, w - 16)
+	local _, th = measure(fonts.w500, 14, s)
+	text(fonts.w500, 14, s, bx + bw / 2, by + (bh - th) / 2, main and N.INK or N.TEXT, "center")
+	button(kind, x, y, w, h, value)
+end
+
+function W.dh_list(x, y, w, list, label, color, key, ours)
+	text(fonts.w600, 13, label, x, y, color)
+	y = y + 24
+	local pulse = 0.5 + 0.5 * math.sin(state.clock * 3)
+	for i = 1, 5 do
+		local e = list[i]
+		local ry = y + (i - 1) * 48
+		local unit = e and e.id and hero_unit(e.id)
+		local me = ours and e and e.me
+		if me then rect(x - 8, ry - 3, w + 16, 48, alpha(N.ACCENT, 0.14), 8) end
+		local tx = x + 86
+		if unit then
+			local t = W.first_seen(key .. i, e.id)
+			local sc = W.pop(t)
+			W.pic(hero_image(unit), x + 36 * (1 - sc), ry + 21 * (1 - sc), 72 * sc, 42 * sc, 6)
+			local flash = 1 - math.min(1, t / 0.45)
+			if flash > 0 then rect(x, ry, 72, 42, alpha(N.TEXT, 0.22 * flash), 6) end
+			text(fonts.w600, 14, fit(fonts.w600, 14, hero_title(unit), w - 96), tx, ry + 4, N.TEXT)
+			button("hero", x, ry, w, 42, e.id)
+		else
+			W.seen[key .. i] = nil
+			frame_line(x, ry, 72, 42, me and alpha(N.ACCENT, 0.4 + 0.5 * pulse) or N.LINE, 6, me and 1.5 or 1)
+			text(fonts.w600, 14, L(me and "bb_dh_you" or "bb_dh_empty"), tx, ry + 4, me and N.TEXT or N.DIM)
+		end
+		local sub = e and e.pos and L("bb_role_" .. e.pos) or nil
+		if e and e.pname then sub = sub and (sub .. " · " .. e.pname) or e.pname end
+		if sub then text(fonts.w500, 12, fit(fonts.w500, 12, sub, w - 96), tx, ry + 24, N.MUTED) end
+	end
+	return y + 5 * 48
+end
+
+function W.dh_teams()
+	local d = state.draft
+	local x, w = K.DH.X, K.DH.SIDE - 2 * K.DH.X
+	local y = K.DH.BAR + 18
+	W.block(0)
+	text(fonts.w600, 11, L("bb_dh_bans"), x, y + 7, N.DIM)
+	local bx = x + 56
+	local per = math.max(1, math.floor((x + w - bx + 4) / 50))
+	for i, id in ipairs(d.bans) do
+		local unit = hero_unit(id)
+		local col, row = (i - 1) % per, (i - 1) // per
+		if row < 2 and unit then
+			local px, py = bx + col * 50, y + row * 30
+			W.pic(hero_image(unit), px, py, 46, 26, 5, 1, false, N.DONE)
+			Render.Line(P(px + 5, py + 21), P(px + 41, py + 5), A(N.LOSE), 1.6 * G.s)
+		end
+	end
+	y = y + (#d.bans > per and 60 or 30) + 6
+	rect(x, y, w, 1, N.LINE)
+	y = y + 14
+	local light = d.my_team ~= 3
+	y = W.dh_list(x, y, w, d.ours, (light and L("bb_light") or L("bb_dark")) .. " · " .. L("bb_dh_ours"), light and N.WIN or N.LOSE, "do", true)
+	rect(x, y + 2, w, 1, N.LINE)
+	W.dh_list(x, y + 16, w, d.theirs, (light and L("bb_dark") or L("bb_light")) .. " · " .. L("bb_dh_theirs"), light and N.LOSE or N.WIN, "dt", false)
+	W.unblock()
+end
+
+function W.dh_segment(x, y, w, h)
+	rect(x, y, w, h, N.FILL, 9)
+	local sw = (w - 4) / 6
+	local cur = setting("role")
+	local tx = tween("dh_seg_x", x + 2 + cur * sw, 18)
+	rect(tx, y + 2, sw, h - 4, N.THUMB, 7)
+	for v = 0, 5 do
+		local bx = x + 2 + v * sw
+		local hot = hover_t("dh_seg" .. v, bx, y, sw, h)
+		local label = fit(fonts.w500, 13, L("bb_role_" .. v), sw - 8)
+		local _, th = measure(fonts.w500, 13, label)
+		text(fonts.w500, 13, label, bx + sw / 2, y + (h - th) / 2, v == cur and N.TEXT or mix(N.MUTED, N.TEXT, hot), "center")
+		button("dh_role", bx, y, sw, h, v)
+	end
+end
+
+function W.dh_pick()
+	local view = state.view
+	local best = view and view.best or K.NONE
+	for _, b in ipairs(best) do
+		if b.id == W.dh_sel then return b end
+	end
+	return best[1]
+end
+
+function W.dh_best(x, y, w, h)
+	local view = state.view
+	local rh = 52
+	local n = math.min(#view.best, math.floor(h / rh))
+	if n <= 0 then return end
+	rect(x, y, w, n * rh, N.SLOT, 12)
+	local sel = W.dh_pick()
+	local ba = G.alpha
+	for i = 1, n do
+		local b = view.best[i]
+		local ry = y + (i - 1) * rh
+		local unit = hero_unit(b.id)
+		G.alpha = ba * W.since(state.win.open_at, 0.12 + i * 0.04, 0.24)
+		if sel and b.id == sel.id then rect(x + 3, ry + 3, w - 6, rh - 6, alpha(N.ACCENT, 0.2), 9) end
+		local hot = hover_t("dh_best" .. i, x, ry, w, rh)
+		if hot > 0.01 then rect(x + 3, ry + 3, w - 6, rh - 6, alpha(N.HOT, hot), 9) end
+		if i > 1 then rect(x + 84, ry, w - 98, 1, N.LINE) end
+		if unit then
+			W.pic(hero_image(unit), x + 14, ry + 10, 56, 32, 6)
+			local room = w - 84 - 96
+			text(fonts.w600, 15, fit(fonts.w600, 15, hero_title(unit), room), x + 84, ry + 8, N.TEXT)
+			if b.why then text(fonts.w500, 12, fit(fonts.w500, 12, b.why, room), x + 84, ry + 29, N.MUTED) end
+			text(fonts.w600, 15, string.format("%+.1f", b.gain), x + w - 14, ry + 10, b.gain >= 0 and N.WIN or N.LOSE, "right")
+			text(fonts.w500, 11, L("bb_best_hint"), x + w - 14, ry + 30, N.DIM, "right")
+			button("dh_sel", x, ry, w, rh, b.id)
+		end
+	end
+	G.alpha = ba
+end
+
+function W.dh_bar(x, y, w, h)
+	local b = W.dh_pick()
+	local unit = b and hero_unit(b.id)
+	if not unit then return end
+	W.soft(x, y, w, h, 14, 24)
+	rect(x, y, w, h, N.PANEL, 14)
+	frame_line(x, y, w, h, N.EDGE, 14)
+	W.pic(hero_image(unit), x + 14, y + 12, 78, 44, 7)
+	local cm = W.dh_cm()
+	local bw1, bw2 = 104, 122
+	local rx = x + w - 14 - bw2
+	local room = rx - bw1 - 16 - (x + 106)
+	text(fonts.w700, 15, fit(fonts.w700, 15, hero_title(unit), room), x + 106, y + 15, N.TEXT)
+	local sub = L("bb_role_" .. (b.pos or my_position())) .. " · " .. string.format("%+.1f", b.gain) .. " " .. L("bb_best_hint")
+	text(fonts.w500, 12, fit(fonts.w500, 12, sub, room), x + 106, y + 37, N.MUTED)
+	W.dh_btn("dh_build", L("bb_dh_build"), rx - bw1 - 8, y + 16, bw1, 36, false, "dh_build", b.id)
+	W.dh_btn("dh_main", L(cm and "bb_dh_suggest" or "bb_dh_pick"), rx, y + 16, bw2, 36, true, cm and "dh_sug" or "dh_pick", b.id)
+end
+
+function W.dh_foes(x, y, w, h)
+	local view = state.view
+	local list = view and view.foes or K.NONE
+	if #list == 0 then
+		for i = 0, 3 do W.skeleton(x, y + i * 70, w, 60, i) end
+		return
+	end
+	local ba = G.alpha
+	local ry = y
+	for i, f in ipairs(list) do
+		local n = math.min(#f.items, 3)
+		local room = w - 108 - n * 44 - 12
+		local lines = wrap(fonts.w500, 12, f.line, room, 2)
+		local rh = math.max(64, 36 + #lines * 17 + 12)
+		if ry + rh > y + h then break end
+		G.alpha = ba * W.since(state.win.open_at, 0.12 + i * 0.05, 0.24)
+		rect(x, ry, w, rh, N.SLOT, 12)
+		W.pic(hero_image(f.unit), x + 12, ry + (rh - 40) / 2, 70, 40, 6)
+		text(fonts.w600, 15, fit(fonts.w600, 15, hero_title(f.unit), room), x + 96, ry + 11, N.TEXT)
+		for k, l in ipairs(lines) do text(fonts.w500, 12, l, x + 96, ry + 33 + (k - 1) * 17, N.MUTED) end
+		local px = x + w - 12
+		for k = n, 1, -1 do
+			px = px - 40
+			W.icon(item_image(f.items[k]), px, ry + (rh - 29) / 2, 40, 29, 5, "dfi" .. i .. k)
+			button("item", px, ry + (rh - 29) / 2, 40, 29, f.items[k])
+			px = px - 4
+		end
+		ry = ry + rh + 8
+	end
+	G.alpha = ba
+end
+
+function W.dh_draft(w, h)
+	local d, view = state.draft, state.view
+	local x = K.DH.SIDE + 24
+	local cw = w - x - K.DH.X
+	local top = K.DH.BAR + 18
+	W.block(1)
+	local foes = d.my_hero and view
+	text(fonts.w700, 26, L(foes and "bb_foe_title" or "bb_dh_pick_title"), x, top, N.TEXT)
+	local cy = top + 40
+	local pos = view and view.pick_role or my_position()
+	local cx = W.dh_chip(L("bb_role_" .. pos), x, cy, N.ACCENT_SOFT, N.TEXT)
+	local mode = W.mode_label()
+	if mode then cx = W.dh_chip(mode, cx, cy, N.FILL, N.MUTED) end
+	W.dh_chip(L("bb_rank_" .. setting("rank")), cx, cy, N.FILL, N.MUTED)
+	local y = cy + 36
+	W.block(2)
+	if foes then
+		W.dh_foes(x, y, cw, h - 16 - y)
+	else
+		W.dh_segment(x, y, cw, 32)
+		y = y + 46
+		local bar_y = h - 16 - 68
+		if not view or #view.best == 0 then
+			W.stages(x, y + 8, cw)
+		else
+			W.dh_best(x, y, cw, bar_y - 12 - y)
+			W.block(3)
+			W.dh_bar(x, bar_y, cw, 68)
+		end
+	end
+	W.unblock()
+end
+
+function W.dh_hero(h)
+	local view = state.view
+	local d = state.draft
+	local x, w = K.DH.X, K.DH.SIDE - 2 * K.DH.X
+	local y = K.DH.BAR + 18
+	W.block(0)
+	local id = d.my_hero or state.preview_hero or (view and view.best and view.best[1] and view.best[1].id)
+	local unit = id and hero_unit(id)
+	local ih = math.floor(w * 0.5625 + 0.5)
+	W.pic(unit and hero_image(unit), x, y, w, ih, 12)
+	grad(x, y + ih - 84, w, 84, C.FADE, C.FADE, N.SHADE, N.SHADE, 12)
+	if unit then text(fonts.w700, 19, fit(fonts.w700, 19, hero_title(unit), w - 28), x + 14, y + ih - 52, C.WHITE) end
+	local sub = L("bb_role_" .. my_position())
+	if view and view.gold then sub = sub .. " · GPM " .. W.count("dh_gpm", math.floor(view.gpm_life or view.gpm or 0)) end
+	text(fonts.w500, 12, fit(fonts.w500, 12, sub, w - 28), x + 14, y + ih - 26, C.WHITE)
+	local cy = y + ih + 14
+	local ch = h - 18 - cy
+	rect(x, cy, w, ch, N.SLOT, 12)
+	local px, pw = x + 14, w - 28
+	text(fonts.w600, 11, L("bb_dh_next"), px, cy + 14, N.DIM)
+	local step = view and view.next
+	if not step then
+		W.empty(L(view and view.full and "bb_route_full" or "bb_route_empty"), px, cy + 44, pw)
+		W.unblock()
+		return
+	end
+	local gold = view.gold or 0
+	local cost = step.left or step.cost
+	local can = gold >= cost
+	local iy = cy + 36
+	W.icon(item_image(step.name), px, iy, 64, 47, 7, "dh_next_icon")
+	if can then W.ring(px, iy, 64, 47, 7, 0.55 + 0.45 * (0.5 + 0.5 * math.sin(state.clock * 3))) end
+	button("item", px, iy, 64, 47, step.name)
+	local tx = px + 78
+	text(fonts.w600, 16, fit(fonts.w600, 16, item_title(step.name), pw - 78), tx, iy + 4, N.TEXT)
+	local have = W.num(W.count("dh_gold", math.min(gold, cost)))
+	text(fonts.w500, 12, string.format(L("bb_dh_of"), have, W.num(cost)), tx, iy + 27, can and N.ACCENT or N.MUTED)
+	local by = iy + 60
+	local share = tween("dh_gold_bar", cost > 0 and math.min(1, gold / cost) or 1, 6)
+	rect(px, by, pw, 4, N.TRACK, 2)
+	if share > 0.005 then rect(px, by, pw * share, 4, N.ACCENT, 2) end
+	text(fonts.w500, 12, fit(fonts.w500, 12, W.why(step), pw), px, by + 12, N.MUTED)
+	local parts = step.parts or K.NONE
+	local bby = cy + ch - 50
+	local ry = by + 36
+	local main_label = can and string.format(L("bb_buy_part"), item_title(step.name)) or L("bb_buy_all")
+	for i, part in ipairs(parts) do
+		if i > 4 or ry + 28 > bby - 6 then break end
+		local okp = not part.have and part.cost <= gold
+		if okp and not can and main_label == L("bb_buy_all") then main_label = string.format(L("bb_buy_part"), item_title(part.name)) end
+		local hh = hover_t("dh_part" .. i, px - 6, ry, pw + 12, 28)
+		if hh > 0.01 then rect(px - 6, ry, pw + 12, 28, alpha(N.HOT, hh), 7) end
+		W.pic(item_image(part.name), px, ry + 4, 28, 20, 4, part.have and 1 or 0, false, (part.have or not okp) and N.DONE or nil)
+		text(fonts.w500, 13, fit(fonts.w500, 13, item_title(part.name), pw - 120), px + 38, ry + 6, (okp or part.have) and N.TEXT or N.MUTED)
+		text(fonts.w600, 13, part.have and "✓" or W.num(part.cost), px + pw, ry + 6, part.have and N.MUTED or (okp and N.TEXT or N.DIM), "right")
+		button("item", px - 6, ry, pw + 12, 28, part.name)
+		ry = ry + 28
+	end
+	W.dh_btn("dh_buy", main_label, px, bby, pw - 120, 36, true, "buy", step.name)
+	W.dh_btn("dh_quick", L("bb_quick"), px + pw - 112, bby, 112, 36, false, "quick", step.name)
+	W.unblock()
+end
+
+function W.dh_build(w, h)
+	local x = K.DH.SIDE + 24
+	local cw = w - x - K.DH.X
+	local top, bottom = K.DH.BAR + 20, h - 20
+	W.block(1)
+	local y = W.timeline(x, top, cw)
+	W.block(2)
+	rect(x, y + 12, cw, 1, N.LINE)
+	local cy = y + 28
+	local lw = math.floor(cw * 0.56)
+	W.vs(x, cy, lw, bottom - cy)
+	W.block(3)
+	W.more(x + lw + 28, cy, cw - lw - 28, bottom - cy)
+	W.unblock()
+end
+
+function W.dh_tab(name, w, h)
+	if name == "draft" then
+		W.dh_teams()
+		W.dh_draft(w, h)
+	elseif name == "build" then
+		W.dh_hero(h)
+		W.dh_build(w, h)
+	elseif name == "fight" then
+		W.fight(w, h)
+	elseif name == "team" then
+		W.dh_teams()
+		local side = K.DH.SIDE * G.s
+		local tip = W.tip
+		W.base_x, G.ox = W.base_x + side, G.ox + side
+		W.team_tab(w - K.DH.SIDE, h)
+		W.base_x, G.ox = W.base_x - side, G.ox - side
+		if W.tip and W.tip ~= tip then W.tip.x = W.tip.x + K.DH.SIDE end
 	else
 		W.settings(w, h)
 	end
@@ -7136,11 +7779,13 @@ local function draw_window()
 		if win.tab == "fight" then state.anim.fight_ring = 0 end
 	end
 	local s, screen = W.scale()
+	local w, h = W.size()
+	s = math.min(s, screen.x / w, screen.y / h)
 	if s ~= win.scale then
 		win.scale = s
 		state.sizes, state.fits, state.wraps = {}, {}, {}
 	end
-	local w, h = K.WIN_W, K.WIN_H
+	W.ww, W.wh = w, h
 	if not win.x then
 		win.x = Config.ReadInt(K.CONFIG, "win_x", math.floor((screen.x - w * s) / 2))
 		win.y = Config.ReadInt(K.CONFIG, "win_y", math.floor((screen.y - h * s) / 2))
@@ -7165,8 +7810,13 @@ local function draw_window()
 		G.alpha = 1
 		return
 	end
-	W.shell(w, h)
-	W.header(w)
+	if W.dh then
+		W.dh_shell(w, h)
+		W.dh_header(w)
+	else
+		W.shell(w, h)
+		W.header(w)
+	end
 	local out = win.prev_tab and (state.clock - win.tab_at) / 0.14 or 1
 	if out < 1 then
 		local dead = W.dead
@@ -7786,6 +8436,24 @@ local function click(key)
 				state.preview_hero = b.value
 				state.next_model = 0
 				state.next_data = 0
+			elseif b.kind == "dh_role" and left then
+				set_setting("role", b.value)
+				win.info_key = nil
+				state.next_model, state.next_data = 0, 0
+			elseif b.kind == "dh_sel" and left then
+				W.dh_sel, state.preview_hero = b.value, b.value
+				state.next_model, state.next_data = 0, 0
+			elseif b.kind == "dh_build" and left then
+				state.preview_hero, win.tab, win.dropdown = b.value, "build", nil
+				state.next_model, state.next_data = 0, 0
+			elseif b.kind == "dh_pick" and left then
+				local unit = hero_unit(b.value)
+				if unit then
+					local ok = pcall(Engine.ExecuteCommand, "dota_select_hero " .. unit)
+					log("dh pick " .. unit .. ": " .. tostring(ok))
+				end
+			elseif b.kind == "dh_sug" and left then
+				PK.suggest(b.value)
 			elseif b.kind == "pool" and left then
 				POOL.toggle(b.value)
 			elseif b.kind == "pool_open" and left then
@@ -7826,7 +8494,7 @@ local function window_hit()
 	if W.news.active then return true end
 	if not win.x then return false end
 	local sc = win.scale or G.s
-	return cursor_in(win.x, win.y, win.x + K.WIN_W * sc, win.y + K.WIN_H * sc)
+	return cursor_in(win.x, win.y, win.x + (W.ww or K.WIN_W) * sc, win.y + (W.wh or K.WIN_H) * sc)
 end
 
 local function scan_foes()
