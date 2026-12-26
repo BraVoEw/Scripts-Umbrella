@@ -4,7 +4,7 @@
 
 Скрипт для Umbrella (Dota 2). Показывает в магазине сборку на твоего героя и роль по свежим пабам высокого рейтинга, а сверху подсказывает, что собрать против конкретных врагов в этой игре и зачем.
 
-**[Скачать последнюю версию](https://github.com/BraVoEw/Scripts-Umbrella/releases/download/build-brain-v2.8.0/build_brain.lua)**
+**[Скачать последнюю версию](https://github.com/BraVoEw/Scripts-Umbrella/releases/download/build-brain-v2.9.0/build_brain.lua)**
 
 ## Что умеет
 
@@ -17,6 +17,8 @@
 - ЛКМ открывает рецепт предмета: из чего собирается и во что входит. Ctrl или Shift + ЛКМ кидает предмет в квикбай, его можно и перетащить мышкой. ПКМ покупает то, на что хватает золота.
 - Шард стоит в сборке у героев, которые его берут. У героев с двумя ключевыми предметами две сборки на выбор, прокачка и таланты подстраиваются под выбранную.
 - Автобай (в настройках): только стартовый закуп или вся сборка по частям по мере золота, каждая покупка пишется в чат. Проданный предмет заново не покупает, при шести занятых слотах ждёт свободный. Сам докупает TP, если слот под него пустой.
+
+**Сборка на экране** во время игры: столбик, полоска с минутами или карточка со следующим предметом. Видно, что куплено, что дальше и сколько золота не хватает. Клик кидает предмет в квикбай, бар можно перетащить. Вид выбирается в настройках, там же выключается.
 
 **Панель на пиках** появляется сама, когда начинается выбор героев:
 - Шанс на победу и пики обеих команд.
@@ -37,7 +39,7 @@
 
 **Оформление Draft Helper** (Настройки → Оформление): другое окно целиком, а не только цвета. Слева баны и обе команды, справа советы на пик с кнопкой «Пикнуть», на сборке баннер героя и следующий предмет. Свой фон (Графит, Полночь, OLED) и 6 акцентов. Панель в магазине остаётся как есть, вернуть Build Brain можно там же.
 
-**Режимы игры**: All Pick, Ranked, Turbo, Captains Mode, Reverse CM, Random Draft, Single Draft и другие. В Captains Mode пики и баны читаются с доски CM, а вместо «Пикнуть» кнопка «Предложить» капитану. Текущий режим виден в шапке окна.
+**Режимы игры**: All Pick, Ranked, Turbo, Captains Mode, Reverse CM, Random Draft, Single Draft и другие. В Captains Mode пики и баны читаются с доски CM, а вместо «Пикнуть» кнопка «Предложить» капитану. Блок «Кого банить» показывает 5 героев с причиной и меняется после каждого пика и бана. Текущий режим виден в шапке окна.
 
 ## Откуда сборки
 
@@ -62,7 +64,7 @@
 
 ## Настройки
 
-В меню Umbrella: «Включить», клавиша окна и кнопка нашего Telegram канала. Остальное в самом окне на вкладке «Настройки»: роль, ранг для винрейта героев (выбранный ранг и выше), режим игры, свои герои, автобай, шард в сборке, источник сборок, оформление (Build Brain или Draft Helper), стиль окна, панель на стадии пиков, панель в магазине и размер окна.
+В меню Umbrella: «Включить», клавиша окна и кнопка нашего Telegram канала. Остальное в самом окне на вкладке «Настройки»: роль, ранг для винрейта героев (выбранный ранг и выше), режим игры, свои герои, автобай, сборка на экране, шард в сборке, источник сборок, оформление (Build Brain или Draft Helper), стиль окна, панель на стадии пиков, панель в магазине и размер окна.
 
 ## Обновления
 
@@ -81,7 +83,7 @@
 
 Umbrella script for Dota 2. Shows a build for your hero and role in the shop, based on fresh high-MMR pubs, and tells you what to buy against your actual enemies in this game and why.
 
-**[Download the latest version](https://github.com/BraVoEw/Scripts-Umbrella/releases/download/build-brain-v2.8.0/build_brain.lua)**
+**[Download the latest version](https://github.com/BraVoEw/Scripts-Umbrella/releases/download/build-brain-v2.9.0/build_brain.lua)**
 
 ### Features
 
@@ -89,6 +91,7 @@ Umbrella script for Dota 2. Shows a build for your hero and role in the shop, ba
 - Left click opens the item recipe (built from and builds into), Ctrl or Shift + left click or drag puts it into quick buy, right click buys what you can afford.
 - Aghanim's Shard is in the build for heroes that buy it. Heroes with two key items get two builds to choose from, skills and talents follow the chosen one.
 - Auto-buy (in Settings): starting items only, or the whole build part by part as gold comes in, each buy is written to your chat. It does not re-buy an item you sold, waits for a free slot when all six are taken and keeps a TP in its slot.
+- Your build on screen during the game: a column, a strip with minutes or a card with the next item. Shows what you own, what comes next and how much gold is left. Click puts an item into quick buy, drag it anywhere, pick the view or turn it off in Settings.
 - A draft panel that opens by itself on hero pick: win chance, both teams' picks and who to pick for your role from the first pick (meta heroes of that position, ranked by matchups against the enemy picks and synergy with your allies, each one says who it's good with and who it's weak against). Click a hero to mark it, then Pick to take it. A "For teammates" block gives 3 heroes for every teammate without a hero, click one to suggest it to your team. The top 3 are highlighted in the Dota hero grid, and the panel can be dragged.
 - Enemy scouting: each enemy's main heroes for the last 30 days with win rates from OpenDota, a frame marks ban candidates.
 - A window (on a key) with Draft, Build and Fight tabs: who to pick, who to watch out for, what kills you, enemy ult and BKB cooldowns and when you can fight.
@@ -97,7 +100,7 @@ Umbrella script for Dota 2. Shows a build for your hero and role in the shop, ba
 - Your own hero pool: mark the heroes you play and the draft shows your 2 best of them on top of the meta picks.
 - A short first-run setup (role, heroes, game mode) and window styles: Scoreboard, Mono, Gold, Ruby, plus two full themes, Midnight (dark blue) and Paper (light).
 - A Draft Helper look (Settings, Look): a whole different window, not just colors. Bans and both teams on the left, pick advice with a Pick button on the right, a hero banner and the next item on the build tab. Its own backgrounds (Graphite, Midnight, OLED) and 6 accents. The shop panel stays the same, switch back to Build Brain in the same place.
-- Game modes: All Pick, Ranked, Turbo, Captains Mode, Reverse CM, Random Draft, Single Draft and more. In Captains Mode picks and bans are read from the CM board and the Pick button becomes Suggest. The current mode shows in the window header.
+- Game modes: All Pick, Ranked, Turbo, Captains Mode, Reverse CM, Random Draft, Single Draft and more. In Captains Mode picks and bans are read from the CM board and the Pick button becomes Suggest, and "Who to ban" shows 5 heroes with a reason. The current mode shows in the window header.
 - Choose where builds come from in Settings: STRATZ (default) or OpenDota. If the chosen source has no data for a hero, the other one is used.
 - Live counters: when an enemy buys an item like Butterfly, the counter (for example MKB) moves into your build as the next item.
 - Builds come from Divine and Immortal matches on the current patch, matchups from Legend to Immortal pubs over two weeks (STRATZ data). A GitHub bot rebuilds them twice a week and after a new patch, the script checks for a new file hourly, through the jsDelivr mirror when GitHub is not reachable.

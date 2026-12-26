@@ -696,9 +696,21 @@ local localization = qLocalization.new({
 		bb_news_head = "Build Brain %s",
 		bb_news_title = "What's new",
 		bb_news_sub = "The main things in this version",
-		bb_news_52 = "New Draft Helper look: Settings, Look. Shop panel stays the same",
-		bb_news_53 = "Captains Mode: picks and bans are read from the board, the mode shows in the header",
-		bb_news_54 = "Choose where builds come from: STRATZ or OpenDota",
+		bb_news_55 = "Your build on screen: column, strip or card. Pick one in Settings, Shop, drag it anywhere",
+		bb_news_56 = "Captains Mode: who to ban against your enemies' draft",
+		bb_set_bar = "Build on screen",
+		bb_bar_0 = "Off",
+		bb_bar_1 = "Column",
+		bb_bar_2 = "Strip",
+		bb_bar_3 = "Card",
+		bb_bar_left = "%d left",
+		bb_bar_ready = "enough gold",
+		bb_bar_min = "%d min",
+		bb_ban_title = "Who to ban",
+		bb_ban_main = "%s plays it a lot",
+		bb_ban_meta = "strong right now",
+		bb_ban_with = "good with their %s",
+		bb_ban_vs = "strong against your %s",
 		bb_news_tg = "Telegram channel",
 		bb_news_ok = "Got it",
 		bb_news_note = "News, test builds and giveaways go there first",
@@ -1256,9 +1268,21 @@ local localization = qLocalization.new({
 		bb_news_head = "Build Brain %s",
 		bb_news_title = "Что нового",
 		bb_news_sub = "Главное в этой версии",
-		bb_news_52 = "Новое оформление Draft Helper: Настройки, Оформление. Магазин не меняется",
-		bb_news_53 = "Captains Mode: пики и баны читаются с доски, режим игры виден в шапке",
-		bb_news_54 = "Можно выбрать, откуда брать сборки: STRATZ или OpenDota",
+		bb_news_55 = "Сборка на экране: столбик, полоска или карточка. Вид в Настройки, Магазин, можно перетащить",
+		bb_news_56 = "Captains Mode: кого банить под драфт врага",
+		bb_set_bar = "Сборка на экране",
+		bb_bar_0 = "Выключена",
+		bb_bar_1 = "Столбик",
+		bb_bar_2 = "Полоска",
+		bb_bar_3 = "Карточка",
+		bb_bar_left = "осталось %d",
+		bb_bar_ready = "золота хватает",
+		bb_bar_min = "%d мин",
+		bb_ban_title = "Кого банить",
+		bb_ban_main = "%s часто на нём играет",
+		bb_ban_meta = "силён сейчас",
+		bb_ban_with = "хорош с их %s",
+		bb_ban_vs = "силён против вашего %s",
 		bb_news_tg = "Telegram канал",
 		bb_news_ok = "Понятно",
 		bb_news_note = "Новости, тестовые версии и розыгрыши сначала там",
@@ -1596,11 +1620,17 @@ local K = {
 	START_MAX = 5,
 	GPM_DEFAULT = { 600, 620, 520, 380, 320 },
 	IDENTIFIER = "build_brain",
-	VERSION = "2.8.0",
-	NEWS_VER = "2.8.0",
+	VERSION = "2.9.0",
+	NEWS_VER = "2.9.0",
 	STYLES = { { 255, 90, 44, 0 }, { 242, 242, 242, 0 }, { 217, 180, 95, 0 }, { 229, 72, 77, 1 }, { 56, 189, 248, 0, "night" }, { 214, 84, 16, 1, "paper" } },
 	LINKS = { tg = "https://t.me/+JYe25eMFs7tkYjky" },
-	NEWS = { "bb_news_52", "bb_news_53", "bb_news_54" },
+	NEWS = { "bb_news_55", "bb_news_56" },
+	NEW_HEROES = { [150] = "npc_dota_hero_bex" },
+	CM_BANS = 14,
+	BAN_SHOW = 5,
+	BAN_MAIN = 0.1,
+	BAR_W = 48,
+	BAR_MAX = 14,
 	NEWS_W = 420,
 	CHAT_BAN_TTL = 900,
 	VISION = { "item_dust", "item_ward_sentry", "item_ward_observer" },
@@ -1894,6 +1924,7 @@ local K = {
 		{ key = "dh_acc", title = "bb_set_dh_acc", count = 6, default = 0, label = "bb_dhacc_", group = "win", look = 1 },
 		{ key = "scale", title = "bb_set_scale", count = 5, default = 1, values = { 90, 100, 110, 120, 130 }, group = "win" },
 		{ key = "shop", title = "bb_set_shop", count = 2, default = 1, flag = true, group = "shop" },
+		{ key = "bar", title = "bb_set_bar", count = 4, default = 1, label = "bb_bar_", group = "shop" },
 		{ key = "shard", title = "bb_set_shard", count = 2, default = 1, flag = true, group = "shop" },
 		{ key = "autobuy", title = "bb_set_autobuy", count = 3, default = 0, label = "bb_ab_", group = "shop" },
 		{ key = "update", title = "bb_set_update", count = 2, default = 1, flag = true, own = true },
@@ -1984,6 +2015,7 @@ local state = {
 	net = { busy = false, queue = {}, queued = {}, failed = {}, offline = false },
 	draft = { ours = {}, theirs = {}, bans = {}, my_team = nil, my_hero = nil, my_pos = nil, sig = "", phase = false },
 	chat_bans = {},
+	scout = {},
 	qb_pending = {},
 	vs_off = {},
 	ab_off = {},
@@ -2084,7 +2116,8 @@ local function hero_unit(id)
 	local row = state.stats and state.stats[id]
 	if row and row.n then return row.n end
 	local ok, name = pcall(Engine.GetHeroNameByID, id)
-	return ok and name or nil
+	if ok and type(name) == "string" and name ~= "" then return name end
+	return K.NEW_HEROES[id]
 end
 
 local function hero_id(unit)
@@ -2098,6 +2131,11 @@ local function hero_id(unit)
 					id = tonumber(k) or false
 					break
 				end
+			end
+		end
+		if not id then
+			for k, name in pairs(K.NEW_HEROES) do
+				if name == unit then id = k end
 			end
 		end
 		if id or state.stats then state.ids[unit] = id end
@@ -4721,6 +4759,77 @@ function SYN.why(b, shares, pos)
 	return #parts > 0 and table.concat(parts, " · ") or nil
 end
 
+function SYN.cm_on()
+	local ok, gm = pcall(GameRules.GetGameMode)
+	return ok and (gm == Enum.GameMode.DOTA_GAMEMODE_CM or gm == Enum.GameMode.DOTA_GAMEMODE_REVERSE_CM)
+end
+
+function SYN.open_roles(ids, shares)
+	local used, open = {}, {}
+	for _, id in ipairs(ids) do
+		local sh = shares and shares.heroes[id]
+		local best, bn = nil, -1
+		for p = 1, 5 do
+			local n = sh and sh.n[p] or 0
+			if not used[p] and n > bn then best, bn = p, n end
+		end
+		if best then used[best] = true end
+	end
+	for p = 1, 5 do
+		if not used[p] then open[#open + 1] = p end
+	end
+	return open
+end
+
+function SYN.bans(d, x, pool, ours, theirs)
+	if #d.bans >= K.CM_BANS or #theirs >= 5 then return nil end
+	local shares = sz_shares()
+	local open = SYN.open_roles(theirs, shares)
+	local taken, mains = {}, {}
+	for _, list in ipairs({ ours, theirs, d.bans }) do
+		for _, id in ipairs(list) do taken[id] = true end
+	end
+	for _, e in ipairs(d.theirs) do
+		for _, h in ipairs(e.acc and state.scout[e.acc] or K.NONE) do
+			if h.g >= K.SCOUT_BAN_G and h.w / h.g * 100 >= K.SCOUT_BAN_WR then mains[h.id] = e.pname or "?" end
+		end
+	end
+	local list = {}
+	for id in pairs(pool) do
+		if not taken[id] and not grid_off(id) then
+			local meta
+			for _, p in ipairs(open) do
+				if role_fits(id, p, shares) then
+					local v = pos_logit(id, p, shares)
+					if not meta or v > meta then meta = v end
+				end
+			end
+			if mains[id] then meta = math.max(meta or -1, base_logit(id)) end
+			if meta then
+				local score, good, mate = SYN.score(id, meta, theirs, ours)
+				if mains[id] then score = score + K.BAN_MAIN end
+				local why
+				if mains[id] then
+					why = string.format(L("bb_ban_main"), mains[id])
+				elseif good[1] and good[1].v >= K.SYN_SHOW and hero_unit(good[1].id) then
+					why = string.format(L("bb_ban_vs"), hero_title(hero_unit(good[1].id)))
+				elseif mate and hero_unit(mate) then
+					why = string.format(L("bb_ban_with"), hero_title(hero_unit(mate)))
+				else
+					why = L("bb_ban_meta")
+				end
+				list[#list + 1] = { id = id, score = score, gain = (sigmoid(score - x) - sigmoid(-x)) * 100, why = why }
+			end
+		end
+	end
+	table.sort(list, function(p, q)
+		if p.score ~= q.score then return p.score > q.score end
+		return p.id < q.id
+	end)
+	while #list > K.BAN_SHOW do table.remove(list) end
+	return #list > 0 and list or nil
+end
+
 local MATE = {}
 
 function MATE.roles(d, shares)
@@ -4885,6 +4994,7 @@ local function compute_view()
 				view.best[i] = b
 			end
 		end
+		if d.phase and SYN.cm_on() then view.bans = SYN.bans(d, x, pool, ours, theirs) end
 		if d.phase and #ours + #theirs > 0 then view.mates = MATE.build(d, x, pool, theirs, view) end
 	end
 	build_view(view)
@@ -5858,6 +5968,30 @@ function W.stages(x, y, w)
 	end
 end
 
+function W.bans(x, y, w, key)
+	local list = state.view and state.view.bans
+	if not list then return y end
+	text(fonts.w600, 14, L("bb_ban_title"), x, y, N.TEXT)
+	local gap = 6
+	local iw = math.min(96, (w - (K.BAN_SHOW - 1) * gap) / K.BAN_SHOW)
+	local ih = math.floor(iw * 0.5625 + 0.5)
+	local iy = y + 25
+	local tip = list[1]
+	for i, b in ipairs(list) do
+		local unit = hero_unit(b.id)
+		local ix = x + (i - 1) * (iw + gap)
+		if unit then
+			local hot = hover_t(key .. b.id, ix, iy, iw, ih)
+			W.pic(hero_image(unit), ix, iy, iw, ih, 6)
+			frame_line(ix, iy, iw, ih, alpha(N.LOSE, 0.45 + 0.55 * hot), 6, 1.5)
+			if hot > 0.5 then tip = b end
+		end
+	end
+	local unit = hero_unit(tip.id)
+	if unit then text(fonts.w500, 12, fit(fonts.w500, 12, hero_title(unit) .. ": " .. tip.why, w), x, iy + ih + 7, N.MUTED) end
+	return iy + ih + 28
+end
+
 function W.picks(x, y, w, h)
 	local view = state.view
 	W.head(string.format(L("bb_pick_title"), L("bb_role_" .. (view and view.pick_role or my_position()))), x, y, w)
@@ -5898,6 +6032,7 @@ function W.picks(x, y, w, h)
 		ry = ry + rh
 	end
 	G.alpha = ba
+	if ry + 112 <= y + h then W.bans(x, ry + 14, w, "wban") end
 end
 
 function W.foes(x, y, w, h)
@@ -7621,6 +7756,8 @@ function W.dh_draft(w, h)
 			W.stages(x, y + 8, cw)
 		else
 			W.dh_best(x, y, cw, bar_y - 12 - y)
+			local ban_y = y + #view.best * 52 + 18
+			if ban_y + 108 <= bar_y then W.bans(x, ban_y, cw, "dban") end
 			W.block(3)
 			W.dh_bar(x, bar_y, cw, 68)
 		end
@@ -7863,7 +8000,11 @@ function SC.tick()
 			net.queue[#net.queue + 1] = {
 				key = "scout_" .. acc,
 				path = "players/" .. acc .. "/heroes?date=" .. K.SCOUT_DAYS,
-				done = function(data) SC.data[acc] = SC.compact(data) end,
+				done = function(data)
+					SC.data[acc] = SC.compact(data)
+					state.scout[acc] = SC.data[acc]
+					state.next_model = 0
+				end,
 				fail = function() SC.asked[acc] = state.clock + K.NET_RETRY end,
 			}
 		end
@@ -8332,6 +8473,7 @@ function PK.draw()
 		text(fonts.w500, 13, (view and #view.theirs > 0) and L("bb_best_loading") or L("bb_best_empty"), 16, y + 2, N.MUTED)
 		y = y + 22
 	end
+	if view and view.bans and not mine then y = W.bans(16, y + 6, w - 32, "pban") end
 	y = PK.mates(y, w, view)
 	y = SC.draw(y, w)
 	PK.h = y + 14
@@ -9733,6 +9875,188 @@ local function sz_sync()
 	end, "bb_builds_version")
 end
 
+W.bar = { list = {}, x = nil, y = nil, drag = nil, x1 = nil }
+
+function W.bar.shown()
+	if setting("bar") == 0 or state.win.visible or state.draft.phase or not Engine.IsInGame() then return false end
+	local okg, gs = pcall(GameRules.GetGameState)
+	if not okg or (gs ~= Enum.GameState.DOTA_GAMERULES_STATE_PRE_GAME and gs ~= Enum.GameState.DOTA_GAMERULES_STATE_GAME_IN_PROGRESS) then return false end
+	local oku, ui_state = pcall(Engine.GetUIState)
+	if oku and ui_state ~= Enum.UIState.DOTA_GAME_UI_DOTA_INGAME then return false end
+	return Heroes.GetLocal() ~= nil and state.draft.my_hero ~= nil
+end
+
+function W.bar.hit()
+	return W.bar.x1 ~= nil and cursor_in(W.bar.x1, W.bar.y1, W.bar.x2, W.bar.y2)
+end
+
+function W.bar.save()
+	W.bar.drag = nil
+	Config.WriteInt(K.CONFIG, "bar_x" .. W.bar.kind, math.floor(W.bar.x))
+	Config.WriteInt(K.CONFIG, "bar_y" .. W.bar.kind, math.floor(W.bar.y))
+end
+
+function W.bar.steps(view, kind)
+	local steps = {}
+	if kind == 3 then
+		if not view.next then return steps end
+		steps[1] = view.next
+		for _, step in ipairs(view.route) do
+			if #steps < 5 and step ~= view.next and not step.done and not step.skipped and not step.passed then steps[#steps + 1] = step end
+		end
+		return steps
+	end
+	for _, step in ipairs(view.route) do
+		if not step.skipped then steps[#steps + 1] = step end
+	end
+	while #steps > K.BAR_MAX and steps[1].done do table.remove(steps, 1) end
+	while #steps > K.BAR_MAX do table.remove(steps) end
+	return steps
+end
+
+function W.bar.item(step, i, x, y, w, h, view)
+	local dim = step.done or step.passed
+	local hot = W.icon(item_image(step.name), x, y, w, h, 5, "bar" .. i, dim and 1 or 0, dim and N.DONE or nil)
+	if step == view.next then
+		W.ring(x, y, w, h, 5, 0.9)
+	elseif step.counter and not dim then
+		dot(x + w - 1, y + 1, 4.5, N.BG)
+		dot(x + w - 1, y + 1, 3.5, N.ACCENT)
+	end
+	button("bar_item", x - 2, y - 2, w + 4, h + 4, step.name)
+	if hot > 0.5 then W.bar.tip = { step = step, x = x, y = y, w = w, h = h } end
+end
+
+function W.bar.size(kind, steps, view)
+	if kind == 3 then return 190, #steps > 1 and 92 or 56 end
+	if kind == 2 then return 18 + #steps * 46 + 4, 54 end
+	local h = 22 + #steps * 32
+	for _, step in ipairs(steps) do
+		if step == view.next then h = h + 14 end
+	end
+	return K.BAR_W, h
+end
+
+function W.bar.column(steps, view, w, left)
+	local y = 16
+	for i, step in ipairs(steps) do
+		W.bar.item(step, i, 6, y + 2, 36, 26, view)
+		y = y + 32
+		if step == view.next then
+			text(fonts.d600, 12, left > 0 and tostring(left) or "OK", w / 2, y, N.ACCENT, "center")
+			y = y + 14
+		end
+	end
+end
+
+function W.bar.strip(steps, view, left)
+	for i, step in ipairs(steps) do
+		local x = 20 + (i - 1) * 46
+		W.bar.item(step, i, x, 8, 36, 26, view)
+		local label, color = nil, N.MUTED
+		if step == view.next then
+			label, color = left > 0 and tostring(left) or "OK", N.ACCENT
+		elseif not step.done and not step.passed and step.label then
+			label = string.format(L("bb_bar_min"), step.label)
+		end
+		if label then text(fonts.d600, 11, label, x + 18, 38, color, "center") end
+	end
+end
+
+function W.bar.card(steps, view, w, left)
+	local step = steps[1]
+	W.bar.item(step, 1, 12, 12, 46, 34, view)
+	local x = 70
+	local room = w - x - 12
+	text(fonts.w600, 13, fit(fonts.w600, 13, item_title(step.name), room), x, 9, N.TEXT)
+	text(fonts.w500, 11, fit(fonts.w500, 11, left > 0 and string.format(L("bb_bar_left"), left) or L("bb_bar_ready"), room), x, 26, N.ACCENT)
+	local need = math.max(1, step.left or step.cost or 1)
+	local part = math.max(0, math.min(1, 1 - left / need))
+	rect(x, 43, room, 3, N.TRACK, 1.5)
+	if part > 0.02 then rect(x, 43, room * part, 3, N.ACCENT, 1.5) end
+	for i = 2, #steps do W.bar.item(steps[i], i, 12 + (i - 2) * 43, 58, 36, 26, view) end
+end
+
+function W.bar.draw()
+	local view = state.view
+	local list = W.bar.list
+	for i = #list, 1, -1 do list[i] = nil end
+	W.bar.x1, W.bar.tip = nil, nil
+	local steps = view and view.route and W.bar.shown() and W.bar.steps(view, setting("bar")) or K.NONE
+	if #steps == 0 then
+		if W.bar.drag then W.bar.save() end
+		return
+	end
+	local kind = setting("bar")
+	local s, screen = W.scale()
+	local w, h = W.bar.size(kind, steps, view)
+	s = math.min(s, screen.y * 0.8 / h, screen.x * 0.9 / w)
+	if W.bar.kind ~= kind then
+		W.bar.kind, W.bar.drag = kind, nil
+		local x, y = 8 * s, screen.y * 0.2
+		if kind == 2 then
+			x, y = screen.x * 0.05, screen.y * 0.08
+		elseif kind == 3 then
+			x, y = screen.x - (w + 10) * s, screen.y * 0.72
+		end
+		W.bar.x = Config.ReadInt(K.CONFIG, "bar_x" .. kind, math.floor(x))
+		W.bar.y = Config.ReadInt(K.CONFIG, "bar_y" .. kind, math.floor(y))
+	end
+	if W.bar.drag then
+		local cx, cy = Input.GetCursorPos()
+		W.bar.x, W.bar.y = cx - W.bar.drag.dx, cy - W.bar.drag.dy
+	end
+	W.bar.x = math.max(0, math.min(screen.x - w * s, W.bar.x))
+	W.bar.y = math.max(0, math.min(screen.y - h * s, W.bar.y))
+	G.ox, G.oy, G.s, G.alpha, G.buttons = W.bar.x, W.bar.y, s, 1, list
+	W.bar.x1, W.bar.y1, W.bar.x2, W.bar.y2 = W.bar.x, W.bar.y, W.bar.x + w * s, W.bar.y + h * s
+	rect(0, 0, w, h, N.BG, 10)
+	frame_line(0, 0, w, h, N.LINE, 10)
+	button("bar_drag", 0, 0, w, h)
+	local left = 0
+	if view.next then left = math.floor(math.max(0, (view.next.left or view.next.cost or 0) - (view.gold or 0))) end
+	if kind == 1 then
+		rect(w / 2 - 9, 7, 18, 3, N.DIM, 1.5)
+		W.bar.column(steps, view, w, left)
+	elseif kind == 2 then
+		rect(8, 13, 3, 18, N.DIM, 1.5)
+		W.bar.strip(steps, view, left)
+	else
+		W.bar.card(steps, view, w, left)
+	end
+	local tip = W.bar.tip
+	if tip and not W.bar.drag then
+		local label = item_title(tip.step.name) .. "  " .. tostring(math.floor(tip.step.cost or 0))
+		local tw = measure(fonts.w500, 13, label) + 20
+		local tx, ty
+		if kind == 1 then
+			tx, ty = W.bar.x + (w + 8 + tw) * s <= screen.x and w + 8 or -8 - tw, tip.y
+		else
+			tx = math.max(-W.bar.x / s, math.min((screen.x - W.bar.x) / s - tw, tip.x + tip.w / 2 - tw / 2))
+			ty = W.bar.y + (h + 35) * s <= screen.y and h + 8 or -35
+		end
+		rect(tx, ty, tw, 27, N.BG, 8)
+		frame_line(tx, ty, tw, 27, N.LINE, 8)
+		text(fonts.w500, 13, label, tx + 10, ty + 5, N.TEXT)
+	end
+	G.buttons = nil
+end
+
+function W.bar.click()
+	for i = #W.bar.list, 1, -1 do
+		local b = W.bar.list[i]
+		if cursor_in(b.x1, b.y1, b.x2, b.y2) then
+			if b.kind == "bar_drag" then
+				local cx, cy = Input.GetCursorPos()
+				W.bar.drag = { dx = cx - W.bar.x, dy = cy - W.bar.y }
+			elseif b.kind == "bar_item" then
+				quick_buy(b.value)
+			end
+			return
+		end
+	end
+end
+
 local function report(tag, err)
 	if err ~= state.errors[tag] then
 		state.errors[tag] = err
@@ -9770,7 +10094,7 @@ local function frame()
 	state.turbo = gm == Enum.GameMode.DOTA_GAMEMODE_TURBO or (gm == 0 and setting("mode") == 1)
 	local in_game = Engine.IsInGame()
 	local in_shop = in_game and Engine.IsShopOpen() and setting("shop") == 1
-	if win.visible or state.draft.phase or in_shop or (in_game and setting("autobuy") == 2) then
+	if win.visible or state.draft.phase or in_shop or (in_game and setting("autobuy") == 2) or W.bar.shown() then
 		if state.clock >= state.next_data then
 			state.next_data = state.clock + K.DATA_STEP
 			want_data()
@@ -9787,6 +10111,11 @@ local function frame()
 	local okw, errw = pcall(draw_window)
 	if not okw then report("window", errw) end
 	pcall(PK.draw)
+	local okb, errb = pcall(W.bar.draw)
+	if not okb then
+		G.buttons, G.alpha, W.bar.x1 = nil, 1, nil
+		report("bar", errb)
+	end
 	if Engine.IsInGame() then
 		local ok, err = pcall(shop.draw)
 		if not ok and err ~= state.shop.error then
@@ -10137,6 +10466,10 @@ function script.OnKeyEvent(data)
 			if not ok then log("shop drop: " .. tostring(err)) end
 			return false
 		end
+		if W.bar.drag and key == Enum.ButtonCode.KEY_MOUSE1 then
+			W.bar.save()
+			return false
+		end
 		if PK.drag and key == Enum.ButtonCode.KEY_MOUSE1 then
 			PK.drag = nil
 			Config.WriteInt(K.CONFIG, "pk_x", math.floor(PK.x))
@@ -10149,7 +10482,7 @@ function script.OnKeyEvent(data)
 			Config.WriteInt(K.CONFIG, "win_y", math.floor(win.y))
 			return false
 		end
-		return not (shop.hit() or window_hit() or PK.hit())
+		return not (shop.hit() or window_hit() or PK.hit() or (key == Enum.ButtonCode.KEY_MOUSE1 and W.bar.hit()))
 	end
 	if event ~= Enum.EKeyEvent.EKeyEvent_KEY_DOWN then return true end
 	if PK.hit() then
@@ -10159,6 +10492,10 @@ function script.OnKeyEvent(data)
 	if shop.hit() then
 		local ok, err = pcall(shop.click, key)
 		if not ok then log("shop click: " .. tostring(err)) end
+		return false
+	end
+	if key == Enum.ButtonCode.KEY_MOUSE1 and not window_hit() and W.bar.hit() then
+		pcall(W.bar.click)
 		return false
 	end
 	if not window_hit() then return true end
@@ -10258,7 +10595,7 @@ function script.OnGameEnd()
 	state.gpm_log = {}
 	state.qb_pending, state.qb_at = {}, nil
 	state.ab = { done = false, at = nil }
-	SC.data, SC.asked = {}, {}
+	SC.data, SC.asked, state.scout = {}, {}, {}
 	PK.flags = {}
 end
 
