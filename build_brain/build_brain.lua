@@ -1585,6 +1585,7 @@ local K = {
 		"https://fastly.jsdelivr.net/gh/BraVoEw/Scripts-Umbrella@%s/%s",
 		"https://cdn.jsdelivr.net/gh/BraVoEw/Scripts-Umbrella@%s/%s",
 	},
+	MIRROR_WAIT = 4,
 	SZ_CHECK = 3600,
 	SZ_RETRY = 300,
 	PT_ITEMS = { ["Aghanim's Shard"] = "item_aghanims_shard", ["Aghanim's Blessing"] = "item_ultimate_scepter_2" },
@@ -1620,7 +1621,7 @@ local K = {
 	START_MAX = 5,
 	GPM_DEFAULT = { 600, 620, 520, 380, 320 },
 	IDENTIFIER = "build_brain",
-	VERSION = "2.9.0",
+	VERSION = "2.9.1",
 	NEWS_VER = "2.9.0",
 	STYLES = { { 255, 90, 44, 0 }, { 242, 242, 242, 0 }, { 217, 180, 95, 0 }, { 229, 72, 77, 1 }, { 56, 189, 248, 0, "night" }, { 214, 84, 16, 1, "paper" } },
 	LINKS = { tg = "https://t.me/+JYe25eMFs7tkYjky" },
@@ -5085,6 +5086,51 @@ function MIRROR.get(ref, file, check, done, tag)
 	try(MIRROR.pick)
 end
 
+MIRROR.jobs = {}
+
+function MIRROR.finish(job)
+	if job.over then return end
+	job.over = true
+	for i = #MIRROR.jobs, 1, -1 do
+		if MIRROR.jobs[i] == job then table.remove(MIRROR.jobs, i) end
+	end
+	if job.best then
+		MIRROR.pick = job.pick
+		Config.WriteInt(K.CONFIG, "mirror", job.pick)
+	end
+	job.done(job.best)
+end
+
+function MIRROR.newest(ref, file, rank, done, tag)
+	local job = { left = #K.MIRRORS, top = 0, done = done, stop = state.clock + K.NET_TIMEOUT + 2 }
+	MIRROR.jobs[#MIRROR.jobs + 1] = job
+	for i, url in ipairs(K.MIRRORS) do
+		local got = false
+		local function answer(body)
+			if got or job.over then return end
+			got = true
+			job.left = job.left - 1
+			local value = body and rank(body)
+			if value then
+				if value > job.top then job.best, job.top, job.pick = body, value, i end
+				job.stop = math.min(job.stop, state.clock + K.MIRROR_WAIT)
+			end
+			if job.left == 0 then MIRROR.finish(job) end
+		end
+		local ok, sent = pcall(HTTP.Request, "GET", string.format(url, ref, file), { timeout = K.NET_TIMEOUT }, function(res)
+			answer(tonumber(res and res.code) == 200 and type(res.response) == "string" and res.response or nil)
+		end, tag .. "_new" .. i)
+		if not ok or sent == false then answer(nil) end
+	end
+end
+
+function MIRROR.tick()
+	for i = #MIRROR.jobs, 1, -1 do
+		local job = MIRROR.jobs[i]
+		if job and state.clock >= job.stop then MIRROR.finish(job) end
+	end
+end
+
 local UPD = { st = "idle", latest = nil, err = nil, next_check = 0, path = nil, reload_at = nil, loaded = false, first = true, shown = nil, text = nil, tone = nil, title = "Build Brain " .. K.VERSION }
 
 function UPD.num(v)
@@ -5128,8 +5174,9 @@ end
 function UPD.check(manual)
 	if UPD.st == "checking" or UPD.st == "loading" or UPD.st == "done" then return end
 	UPD.st, UPD.err = "checking", nil
-	MIRROR.get("main", "build_brain/latest.txt", function(body)
-		return body:match("^%s*(%d+%.%d+%.%d+)%s*$") ~= nil
+	MIRROR.newest("main", "build_brain/latest.txt", function(body)
+		local v = body:match("^%s*(%d+%.%d+%.%d+)%s*$")
+		return v and UPD.num(v)
 	end, function(body)
 		local v = body and body:match("^%s*(%d+%.%d+%.%d+)%s*$")
 		if not v then
@@ -9833,8 +9880,8 @@ local function sz_sync()
 		return
 	end
 	sync.busy = true
-	MIRROR.get("build-brain-data", "version.txt", function(body)
-		return body:match("^%s*[^\t\n]+\t%d+%s*$") ~= nil
+	MIRROR.newest("build-brain-data", "version.txt", function(body)
+		return tonumber(body:match("^%s*[^\t\n]+\t(%d+)%s*$"))
 	end, function(body)
 		local version = body and body:match("^%s*(.-)%s*$") or ""
 		if version == "" then
@@ -10071,6 +10118,7 @@ local function frame()
 	state.btn_used = 0
 	state.img_budget, state.label_budget = K.IMG_BUDGET, K.LABEL_BUDGET
 	if state.clock > 3 and not state.sync.done and state.clock >= state.sync.retry_at then sz_sync() end
+	pcall(MIRROR.tick)
 	pcall(UPD.tick)
 	if state.clock >= state.next_cache_reset then
 		state.next_cache_reset = state.clock + K.CACHE_RESET
