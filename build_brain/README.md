@@ -4,7 +4,7 @@
 
 Скрипт для Umbrella (Dota 2). Показывает в магазине сборку на твоего героя и роль по свежим пабам высокого рейтинга, а сверху подсказывает, что собрать против конкретных врагов в этой игре и зачем.
 
-**[Скачать последнюю версию](https://github.com/BraVoEw/Scripts-Umbrella/releases/download/build-brain-v2.9.1/build_brain.lua)**
+**[Скачать последнюю версию](https://github.com/BraVoEw/Scripts-Umbrella/releases/download/build-brain-v3.0.0/build_brain.lua)**
 
 ## Что умеет
 
@@ -16,13 +16,13 @@
 - Нейтралки: какие предметы и эффекты берут на этом герое на текущем уровне. Если игр на герое мало, по похожим героям.
 - ЛКМ открывает рецепт предмета: из чего собирается и во что входит. Ctrl или Shift + ЛКМ кидает предмет в квикбай, его можно и перетащить мышкой. ПКМ покупает то, на что хватает золота.
 - Шард стоит в сборке у героев, которые его берут. У героев с двумя ключевыми предметами две сборки на выбор, прокачка и таланты подстраиваются под выбранную.
-- Автобай (в настройках): только стартовый закуп или вся сборка по частям по мере золота, каждая покупка пишется в чат. Проданный предмет заново не покупает, при шести занятых слотах ждёт свободный. Сам докупает TP, если слот под него пустой.
+- Автобай (в настройках): только стартовый закуп или вся сборка по частям по мере золота, каждая покупка пишется в чат. Начатый предмет дособирает до конца, проданный заново не покупает. Включается и прямо на вкладке «Сборка». Сам докупает TP, если слот под него пустой.
 
 **Сборка на экране** во время игры: столбик, полоска с минутами или карточка со следующим предметом. Видно, что куплено, что дальше и сколько золота не хватает. Клик кидает предмет в квикбай, бар можно перетащить. Вид выбирается в настройках, там же выключается.
 
 **Панель на пиках** появляется сама, когда начинается выбор героев:
 - Шанс на победу и пики обеих команд.
-- Кого взять на твою роль: мета-герои этой позиции, отсортированные по винрейту на ней, по тому, как они играют против уже выбранных врагов и вместе с твоими союзниками. У каждого видно, с кем он хорош и против кого слаб. Советы есть с первого пика. Если отметил своих героев, сверху 2 лучших из них.
+- Кого взять на твою роль: мета-герои этой позиции, отсортированные по винрейту на ней, по тому, как они играют против уже выбранных врагов и вместе с твоими союзниками. У каждого видно, с кем он хорош и против кого слаб, в окне ещё винрейт на роли и число игр. Советы есть с первого пика. Если отметил своих героев, сверху 2 лучших из них.
 - Клик по герою отмечает его, кнопка «Пикнуть» берёт его.
 - «Тиммейтам»: по 3 героя на каждого тиммейта без героя, под его роль и против выбранных врагов. Клик по герою предлагает его команде через чат Доты.
 - Разведка: на ком каждый враг играл последние 30 дней и с каким винрейтом, рамка подсказывает бан.
@@ -83,14 +83,14 @@
 
 Umbrella script for Dota 2. Shows a build for your hero and role in the shop, based on fresh high-MMR pubs, and tells you what to buy against your actual enemies in this game and why.
 
-**[Download the latest version](https://github.com/BraVoEw/Scripts-Umbrella/releases/download/build-brain-v2.9.1/build_brain.lua)**
+**[Download the latest version](https://github.com/BraVoEw/Scripts-Umbrella/releases/download/build-brain-v3.0.0/build_brain.lua)**
 
 ### Features
 
 - A shop panel instead of the Dota guide: role switch, starting items and laning from top players of the hero, core items with usual minutes, counters to your enemies with reasons (only items your hero actually buys in that role), skill order and talents, and which neutral items and enhancements to take on the current tier.
 - Left click opens the item recipe (built from and builds into), Ctrl or Shift + left click or drag puts it into quick buy, right click buys what you can afford.
 - Aghanim's Shard is in the build for heroes that buy it. Heroes with two key items get two builds to choose from, skills and talents follow the chosen one.
-- Auto-buy (in Settings): starting items only, or the whole build part by part as gold comes in, each buy is written to your chat. It does not re-buy an item you sold, waits for a free slot when all six are taken and keeps a TP in its slot.
+- Auto-buy (in Settings): starting items only, or the whole build part by part as gold comes in, each buy is written to your chat. It finishes the item it started, does not re-buy an item you sold and keeps a TP in its slot. You can also switch it right on the Build tab.
 - Your build on screen during the game: a column, a strip with minutes or a card with the next item. Shows what you own, what comes next and how much gold is left. Click puts an item into quick buy, drag it anywhere, pick the view or turn it off in Settings.
 - A draft panel that opens by itself on hero pick: win chance, both teams' picks and who to pick for your role from the first pick (meta heroes of that position, ranked by matchups against the enemy picks and synergy with your allies, each one says who it's good with and who it's weak against). Click a hero to mark it, then Pick to take it. A "For teammates" block gives 3 heroes for every teammate without a hero, click one to suggest it to your team. The top 3 are highlighted in the Dota hero grid, and the panel can be dragged.
 - Enemy scouting: each enemy's main heroes for the last 30 days with win rates from OpenDota, a frame marks ban candidates.

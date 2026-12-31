@@ -354,6 +354,8 @@ local localization = qLocalization.new({
 		bb_shop_core = "CORE ITEMS",
 		bb_shop_sit = "ALSO BUILT",
 		bb_shop_neutral = "NEUTRALS, TIER %d",
+		bb_fact_wr = "%.1f%% wins · %s games",
+		bb_neutral_title = "Neutrals, tier %d",
 		bb_neutral_tip = "%d%% of players pick it",
 		bb_neutral_group = "data from similar heroes",
 		bb_shop_vs = "AGAINST ENEMIES",
@@ -636,8 +638,6 @@ local localization = qLocalization.new({
 		bb_card_always = "Remember for this hero",
 		bb_card_from = "Instead of %s",
 		bb_eta = "~%d min",
-		bb_tl_hint = "items stand at the minute they are usually bought",
-		bb_tl_hint_turbo = "minute at your income",
 		bb_set_mode = "Game mode",
 		bb_mode_0 = "normal games",
 		bb_mode_1 = "Turbo",
@@ -696,8 +696,9 @@ local localization = qLocalization.new({
 		bb_news_head = "Build Brain %s",
 		bb_news_title = "What's new",
 		bb_news_sub = "The main things in this version",
-		bb_news_55 = "Your build on screen: column, strip or card. Pick one in Settings, Shop, drag it anywhere",
-		bb_news_56 = "Captains Mode: who to ban against your enemies' draft",
+		bb_news_57 = "Auto-buy reworked: finishes the item it started, no more buy and sell loops",
+		bb_news_58 = "Your role no longer jumps by itself during the game",
+		bb_news_59 = "Build tab: quick auto-buy and on-screen build buttons, neutral items",
 		bb_set_bar = "Build on screen",
 		bb_bar_0 = "Off",
 		bb_bar_1 = "Column",
@@ -926,6 +927,8 @@ local localization = qLocalization.new({
 		bb_shop_core = "ОСНОВНЫЕ ПРЕДМЕТЫ",
 		bb_shop_sit = "ЕЩЁ БЕРУТ",
 		bb_shop_neutral = "НЕЙТРАЛКИ, УРОВЕНЬ %d",
+		bb_fact_wr = "%.1f%% побед · %s игр",
+		bb_neutral_title = "Нейтралки, уровень %d",
 		bb_neutral_tip = "берут %d%% игроков",
 		bb_neutral_group = "по похожим героям",
 		bb_shop_vs = "ПРОТИВ ВРАГОВ",
@@ -1208,8 +1211,6 @@ local localization = qLocalization.new({
 		bb_card_always = "Запомнить для этого героя",
 		bb_card_from = "Вместо %s",
 		bb_eta = "~%d мин",
-		bb_tl_hint = "предметы стоят на минуте, когда их обычно покупают",
-		bb_tl_hint_turbo = "минута при твоём доходе",
 		bb_set_mode = "Режим игры",
 		bb_mode_0 = "обычные игры",
 		bb_mode_1 = "Турбо",
@@ -1268,8 +1269,9 @@ local localization = qLocalization.new({
 		bb_news_head = "Build Brain %s",
 		bb_news_title = "Что нового",
 		bb_news_sub = "Главное в этой версии",
-		bb_news_55 = "Сборка на экране: столбик, полоска или карточка. Вид в Настройки, Магазин, можно перетащить",
-		bb_news_56 = "Captains Mode: кого банить под драфт врага",
+		bb_news_57 = "Автобай переделан: дособирает начатый предмет и не гоняет покупки по кругу",
+		bb_news_58 = "Роль больше не слетает сама во время игры",
+		bb_news_59 = "Сборка: кнопки автобая и сборки на экране, нейтралки",
 		bb_set_bar = "Сборка на экране",
 		bb_bar_0 = "Выключена",
 		bb_bar_1 = "Столбик",
@@ -1621,11 +1623,11 @@ local K = {
 	START_MAX = 5,
 	GPM_DEFAULT = { 600, 620, 520, 380, 320 },
 	IDENTIFIER = "build_brain",
-	VERSION = "2.9.1",
-	NEWS_VER = "2.9.0",
+	VERSION = "3.0.0",
+	NEWS_VER = "3.0.0",
 	STYLES = { { 255, 90, 44, 0 }, { 242, 242, 242, 0 }, { 217, 180, 95, 0 }, { 229, 72, 77, 1 }, { 56, 189, 248, 0, "night" }, { 214, 84, 16, 1, "paper" } },
 	LINKS = { tg = "https://t.me/+JYe25eMFs7tkYjky" },
-	NEWS = { "bb_news_55", "bb_news_56" },
+	NEWS = { "bb_news_57", "bb_news_58", "bb_news_59" },
 	NEW_HEROES = { [150] = "npc_dota_hero_bex" },
 	CM_BANS = 14,
 	BAN_SHOW = 5,
@@ -1674,6 +1676,14 @@ local K = {
 	AB_FAIL = 30,
 	AB_SOLD = 0.4,
 	AB_USED = { item_branches = true },
+	OFF_ROLE = 0.04,
+	AB_JUNK = 600,
+	KEEP_NEW = 600,
+	REBUY = 150,
+	NET_STUCK = 25,
+	PART_SWAP = {
+		item_power_treads = { [0] = "item_belt_of_strength", [1] = "item_boots_of_elves", [2] = "item_robe" },
+	},
 	TEAM_STEP = 1,
 	TEAM_VS = 2,
 	TEAM_CD = 5,
@@ -2020,6 +2030,11 @@ local state = {
 	qb_pending = {},
 	vs_off = {},
 	ab_off = {},
+	had = {},
+	got = {},
+	lock = nil,
+	pos_lobby = nil,
+	role_hand = false,
 	vs_at = {},
 	forks = {},
 	bt = {},
@@ -2092,6 +2107,7 @@ end
 
 local function set_setting(key, value)
 	state.settings[key] = value
+	if key == "role" then state.role_hand = true end
 	Config.WriteInt(K.CONFIG, "set_" .. key, value)
 end
 
@@ -2315,6 +2331,8 @@ local function contains(big, small)
 		state.inside[big] = set
 		local cat = load_catalog()
 		local function walk(item, depth)
+			local swap = K.PART_SWAP[item]
+			for i = 0, swap and 2 or -1 do set[swap[i]] = true end
 			for _, part in ipairs(cat.parts[item] or K.NONE) do
 				if not set[part] then
 					set[part] = true
@@ -2395,9 +2413,10 @@ end
 
 local function net_request(job)
 	local net = state.net
-	net.busy = true
+	net.busy, net.job, net.at = true, job, state.clock
 	local ok = pcall(HTTP.Request, "GET", K.API .. job.path, { timeout = K.NET_TIMEOUT }, function(res)
-		net.busy = false
+		if net.job ~= job then return end
+		net.busy, net.job = false, nil
 		net.queued[job.key] = nil
 		local data = tonumber(res and res.code) == 200 and decode(res.response) or nil
 		if not data then
@@ -2443,6 +2462,15 @@ end
 
 local function net_pump()
 	local net = state.net
+	if net.busy and state.clock - (net.at or 0) > K.NET_STUCK then
+		local job = net.job
+		net.busy, net.job, net.offline = false, nil, true
+		if job then
+			net.queued[job.key], net.failed[job.key] = nil, state.clock + K.NET_RETRY
+			if job.fail then pcall(job.fail) end
+			log("net " .. job.key .. " got no answer")
+		end
+	end
 	if net.busy or #net.queue == 0 then return end
 	net_request(table.remove(net.queue, 1))
 end
@@ -2742,7 +2770,11 @@ local function read_draft()
 			local sid = math.type(raw) == "integer" and raw or (type(raw) == "string" and math.tointeger(tonumber(raw) or 0)) or 0
 			if sid > K.STEAM_BASE and not pd.fakeClient then entry.acc = sid - K.STEAM_BASE end
 			entry.pname = type(pd.PlayerName) == "string" and pd.PlayerName or nil
-			if entry.me then my_pos, my_flags = pos, flags end
+			if entry.me then
+				if pos then state.pos_lobby = pos elseif flags == 0 then pos = state.pos_lobby end
+				entry.pos = pos
+				my_pos, my_flags = pos, flags
+			end
 			if team == my_team then ours[#ours + 1] = entry else theirs[#theirs + 1] = entry end
 		end
 	end
@@ -2813,8 +2845,10 @@ end
 
 local function my_position()
 	local role = setting("role")
+	local d, view = state.draft, state.view
+	if d.my_hero and view and view.role and view.edit_id == d.my_hero then return view.role.wanted end
 	if role > 0 then return role end
-	return state.draft.my_pos or 1
+	return d.my_pos or 1
 end
 
 local function role_fits(id, pos, shares)
@@ -3133,10 +3167,21 @@ end
 
 local function build_position(id)
 	local role = setting("role")
-	if role > 0 then return role, "set" end
-	if state.draft.my_pos then return state.draft.my_pos, "lobby" end
 	local sz = sz_load(id)
 	local main = sz and sz_main(sz)
+	if role > 0 then
+		if not state.role_hand and main and state.draft.my_hero == id then
+			local got, all = 0, 0
+			for p = 1, 5 do
+				local n = sz[tostring(p)] and sz[tostring(p)].n or 0
+				all = all + n
+				if p == role then got = n end
+			end
+			if got < all * K.OFF_ROLE then return state.draft.my_pos or main, state.draft.my_pos and "lobby" or "main" end
+		end
+		return role, "set"
+	end
+	if state.draft.my_pos then return state.draft.my_pos, "lobby" end
 	if main then return main, "main" end
 	local unit = hero_unit(id)
 	local pt = unit and pt_load(unit)
@@ -3252,22 +3297,75 @@ local function owned_items(hero)
 	return owned
 end
 
-local function missing_parts(name, owned)
-	local have, cat, need = {}, load_catalog(), {}
+local EDIT = {}
+
+function EDIT.part(item, part, have)
+	local swap = K.PART_SWAP[item]
+	if not swap or (part ~= swap[0] and part ~= swap[1] and part ~= swap[2]) then return part end
+	for i = 0, 2 do
+		if (have[swap[i]] or 0) > 0 then return swap[i] end
+	end
+	local hero = Heroes.GetLocal()
+	local ok, attr = pcall(Hero.GetPrimaryAttribute, hero)
+	return hero and ok and swap[tonumber(attr) or -1] or part
+end
+
+function EDIT.plan(name, owned)
+	local have, cat, groups = {}, load_catalog(), {}
+	for k, n in pairs(owned) do have[k] = n end
 	local function walk(item, depth)
-		local n = have[item] or owned[item] or 0
-		if depth > 0 and n > 0 then
-			have[item] = n - 1
-			return
-		end
 		local parts = cat.parts[item]
 		if not parts or depth > 6 then
-			need[#need + 1] = item
+			groups[#groups + 1] = { item }
 			return
 		end
-		for _, part in ipairs(parts) do walk(part, depth + 1) end
+		local own = {}
+		for _, raw in ipairs(parts) do
+			local part = EDIT.part(item, raw, have)
+			if (have[part] or 0) > 0 then
+				have[part] = have[part] - 1
+			elseif cat.parts[part] then
+				walk(part, depth + 1)
+			else
+				own[#own + 1] = part
+			end
+		end
+		if #own > 0 then groups[#groups + 1] = own end
 	end
 	walk(name, 0)
+	return groups
+end
+
+function EDIT.pick(groups, gold, failed)
+	local cat = load_catalog()
+	for _, group in ipairs(groups) do
+		local parts_left, waits, best = false, false, nil
+		for _, part in ipairs(group) do
+			local entry = cat.by_name[part]
+			if entry and not entry.gone and not entry.recipe then parts_left = true end
+		end
+		for _, part in ipairs(group) do
+			local entry = cat.by_name[part]
+			if entry and not entry.gone and entry.cost > 0 and not (entry.recipe and parts_left) then
+				if failed and state.clock < (failed[part] or 0) then
+				elseif entry.cost > gold then
+					waits = true
+				elseif not best or (part == "item_boots" and best.name ~= part) or (best.name ~= "item_boots" and entry.cost > best.cost) then
+					best = { name = part, cost = entry.cost, id = entry.id }
+				end
+			end
+		end
+		if best then return best end
+		if waits then return nil end
+	end
+	return nil
+end
+
+local function missing_parts(name, owned)
+	local need = {}
+	for _, group in ipairs(EDIT.plan(name, owned)) do
+		for _, part in ipairs(group) do need[#need + 1] = part end
+	end
 	return need
 end
 
@@ -3316,8 +3414,6 @@ local function base_route(id)
 	end
 	return start, route
 end
-
-local EDIT = {}
 
 function EDIT.foes()
 	local list, seen = {}, {}
@@ -3837,6 +3933,8 @@ function EDIT.fit(step, bag, route)
 			local need = false
 			for _, other in ipairs(route) do
 				if other ~= step and not other.done and not other.skipped and contains(other.name, e.name) then need = true end
+				if other.name == e.name and other.done and not other.early and not step.late and not e.boots and e.cost > K.PASS_COST then need = true end
+				if e.cost > K.PASS_COST and state.clock - (state.got[e.name] or 0) < K.KEEP_NEW then need = true end
 			end
 			if not need then
 				if e.boots then
@@ -4373,6 +4471,45 @@ local function route_adjust(route, owned, picks)
 	return out
 end
 
+function EDIT.settle(route, owned, live)
+	if not live then return end
+	for name in pairs(state.got) do
+		if not owned[name] then state.got[name] = nil end
+	end
+	for name in pairs(owned) do state.got[name] = state.got[name] or state.clock end
+	local at, first = nil, nil
+	for i, step in ipairs(route) do
+		if step.done then
+			state.had[step.name] = state.clock
+		elseif state.had[step.name] and step.name ~= K.SHARD then
+			local entry = load_catalog().by_name[step.name]
+			if not (entry and entry.stack) or state.clock - state.had[step.name] < K.REBUY then step.passed = true end
+		end
+		if not step.done and not step.skipped and not step.passed then
+			first = first or i
+			if step.name == state.lock then at = i end
+		end
+	end
+	local name = state.lock
+	if not name or setting("autobuy") ~= 2 then return end
+	if is_owned(name, owned) then state.had[name] = state.clock end
+	if state.had[name] or state.ab_off[name] or EDIT.rest(name, owned) >= item_cost(name) then
+		state.lock = nil
+		return
+	end
+	if at and at > first then
+		table.insert(route, first, table.remove(route, at))
+	elseif not at then
+		for _, step in ipairs(route) do
+			if step.name == name then
+				state.lock = nil
+				return
+			end
+		end
+		table.insert(route, first or #route + 1, { name = name, cost = item_cost(name), done = false })
+	end
+end
+
 local function build_view(view)
 	local d = state.draft
 	local hero = Heroes.GetLocal()
@@ -4402,6 +4539,7 @@ local function build_view(view)
 	end
 	while #route > K.ROUTE_MAX + 2 + extra do table.remove(route) end
 	route = route_adjust(route, owned, picks)
+	EDIT.settle(route, owned, hero ~= nil and d.my_hero ~= nil)
 	local gpm, gpm_life = income()
 	local now_min = math.max(0, (GameRules.GetDOTATime() or 0) / 60)
 	local next_step = nil
@@ -5472,7 +5610,7 @@ local function wrap(font, size, str, max_w, max_lines)
 	if out then return out end
 	out = {}
 	local line = ""
-	for word in str:gmatch("%S+") do
+	for word in str:gmatch("[^ \n\t]+") do
 		local joined = line == "" and word or (line .. " " .. word)
 		if line == "" or measure(font, size, joined) <= max_w then
 			line = joined
@@ -5706,6 +5844,8 @@ end
 W.st = { key = nil, from = nil, to = nil, at = -10, done = true, pals = {} }
 W.ST_FIELDS = { "ACCENT", "ACCENT_HOT", "ACCENT_SOFT", "INK", "BG", "PANEL", "SLOT", "LINE", "HOT", "TEXT", "MUTED", "DIM", "TRACK", "WIN", "LOSE", "DONE", "SHADE", "PURE", "SIDE", "BAR", "FILL", "THUMB", "EDGE" }
 W.BAHN = { fonts.d500, fonts.d600, fonts.d700 }
+fonts.n500, fonts.n600, fonts.n700 = fonts.d500, fonts.d600, fonts.d700
+fonts.d500, fonts.d600, fonts.d700 = fonts.w500, fonts.w600, fonts.w700
 W.BASE = {}
 for _, f in ipairs(W.ST_FIELDS) do W.BASE[f] = N[f] end
 W.THEMES = {
@@ -5803,7 +5943,7 @@ function W.style_tick()
 		W.dh = key >= 100
 		local dh = K.DH
 		N.X, N.TOP, N.HEAD, N.R = W.dh and dh.X or 28, W.dh and dh.TOP or 80, W.dh and dh.BAR or 56, W.dh and dh.R or 18
-		fonts.d500, fonts.d600, fonts.d700 = W.dh and fonts.w500 or W.BAHN[1], W.dh and fonts.w600 or W.BAHN[2], W.dh and fonts.w700 or W.BAHN[3]
+		fonts.n500, fonts.n600, fonts.n700 = W.dh and fonts.w500 or W.BAHN[1], W.dh and fonts.w600 or W.BAHN[2], W.dh and fonts.w700 or W.BAHN[3]
 		state.sizes, state.fits, state.wraps = {}, {}, {}
 		local now = {}
 		for _, f in ipairs(W.ST_FIELDS) do now[f] = N[f] end
@@ -5922,8 +6062,8 @@ function W.chance(x, y, w)
 		if state.anim.chance == nil then state.anim.chance = 50 end
 		local shown = tween("chance", chance, 5)
 		local str = math.floor(shown + 0.5) .. "%"
-		text(fonts.d600, 46, str, x, ny - 4, N.TEXT)
-		local nw = measure(fonts.d600, 46, str)
+		text(fonts.n600, 46, str, x, ny - 4, N.TEXT)
+		local nw = measure(fonts.n600, 46, str)
 		local rad = light and shown or (100 - shown)
 		local r = math.floor(rad + 0.5)
 		text(fonts.w500, 13, L("bb_light") .. " " .. r .. "   " .. (100 - r) .. " " .. L("bb_dark"), x + nw + 16, ny + 26, N.MUTED)
@@ -6039,6 +6179,15 @@ function W.bans(x, y, w, key)
 	return iy + ih + 28
 end
 
+function W.pick_stat(b)
+	if not b.stat then
+		local sh = sz_shares()
+		local r = sh and sh.heroes[b.id] and sh.heroes[b.id].wr[b.pos]
+		b.stat = r and r.g > 0 and string.format(L("bb_fact_wr"), r.w / r.g * 100, W.num(r.g)) or ""
+	end
+	return b.stat
+end
+
 function W.picks(x, y, w, h)
 	local view = state.view
 	W.head(string.format(L("bb_pick_title"), L("bb_role_" .. (view and view.pick_role or my_position()))), x, y, w)
@@ -6059,21 +6208,24 @@ function W.picks(x, y, w, h)
 			local py = ry + (rh - 44) / 2
 			W.pic(hero_image(unit), x, py, 78, 44, 8)
 			if first then W.ring(x, py, 78, 44, 8, 0.7 + 0.3 * math.sin(state.clock * 2.4)) end
-			text(fonts.d600, 22, string.format("%+.1f", b.gain), x + w, ry + 16, b.gain >= 0 and N.WIN or N.LOSE, "right")
+			text(fonts.n600, 22, string.format("%+.1f", b.gain), x + w, ry + 16, b.gain >= 0 and N.WIN or N.LOSE, "right")
 			text(fonts.w500, 12, L("bb_best_hint"), x + w, ry + 46, N.DIM, "right")
 			local tx = x + 96
 			local room = w - 96 - 92
 			local name = hero_title(unit)
+			local stat = W.pick_stat(b)
+			local up = stat ~= "" and 7 or 0
 			if first then
 				local tag = L("bb_top")
 				local tw = measure(fonts.w700, 11, tag) + 12
-				rect(tx, ry + 19, tw, 18, N.ACCENT, 6)
-				text(fonts.w700, 11, tag, tx + tw / 2, ry + 21, N.INK, "center")
-				text(fonts.w600, 16, fit(fonts.w600, 16, name, room - tw - 8), tx + tw + 8, ry + 18, N.TEXT)
+				rect(tx, ry + 19 - up, tw, 18, N.ACCENT, 6)
+				text(fonts.w700, 11, tag, tx + tw / 2, ry + 21 - up, N.INK, "center")
+				text(fonts.w600, 16, fit(fonts.w600, 16, name, room - tw - 8), tx + tw + 8, ry + 18 - up, N.TEXT)
 			else
-				text(fonts.w600, 16, fit(fonts.w600, 16, name, room), tx, ry + 18, N.TEXT)
+				text(fonts.w600, 16, fit(fonts.w600, 16, name, room), tx, ry + 18 - up, N.TEXT)
 			end
-			if b.why then text(fonts.w500, 13, fit(fonts.w500, 13, b.why, room), tx, ry + 43, N.MUTED) end
+			if up > 0 then text(fonts.w500, 13, fit(fonts.w500, 13, stat, room), tx, ry + 34, N.TEXT) end
+			if b.why then text(fonts.w500, 13, fit(fonts.w500, 13, b.why, room), tx, ry + 43 + up + (up > 0 and 2 or 0), N.MUTED) end
 			button("hero", x, ry, w, rh, b.id)
 		end
 		ry = ry + rh
@@ -6173,9 +6325,9 @@ function W.next_block(x, y, w)
 	local tx = x + iw + 28
 	local tw = rx - 36 - tx
 	local big = W.num(W.count("next_gold", math.min(gold, cost)))
-	text(fonts.d600, 46, big, tx, iy - 9, N.TEXT)
-	local bw = measure(fonts.d600, 46, big)
-	text(fonts.d500, 22, "/ " .. W.num(cost), tx + bw + 10, iy + 12, N.MUTED)
+	text(fonts.n600, 46, big, tx, iy - 9, N.TEXT)
+	local bw = measure(fonts.n600, 46, big)
+	text(fonts.n500, 22, "/ " .. W.num(cost), tx + bw + 10, iy + 12, N.MUTED)
 	local name = fit(fonts.w600, 17, item_title(step.name), tw)
 	local nw = measure(fonts.w600, 17, name)
 	text(fonts.w600, 17, name, tx, iy + 46, N.TEXT)
@@ -6318,15 +6470,48 @@ function W.tl_layout(view, aw)
 	return tl
 end
 
+function W.quick_set(key, x, y)
+	local def = nil
+	for _, s in ipairs(K.SETTINGS) do
+		if s.key == key then def = s end
+	end
+	local value = setting(key)
+	local name, label = L(def.title), L(def.label .. value)
+	local nw, lw = measure(fonts.w500, 12, name), measure(fonts.w600, 12, label)
+	local w = nw + lw + 38
+	x = x - w
+	local hot = hover_t("qs_" .. key, x, y, w, 26)
+	rect(x, y, w, 26, N.SLOT, 8)
+	frame_line(x, y, w, 26, N.LINE, 8)
+	if hot > 0.01 then rect(x, y, w, 26, alpha(N.HOT, hot), 8) end
+	dot(x + 12, y + 13, 3, value > 0 and N.ACCENT or N.DIM)
+	text(fonts.w500, 12, name, x + 21, y + 5, N.MUTED)
+	text(fonts.w600, 12, label, x + 27 + nw, y + 5, N.TEXT)
+	button("cycle", x, y, w, 26, key)
+	return x - 8
+end
+
+function W.neutrals(view)
+	if not view.neutral then
+		local tier, t = 1, GameRules.GetDOTATime() or 0
+		for i, at in ipairs(K.NEUTRAL_AT) do
+			if t >= at - K.NEUTRAL_SOON then tier = i end
+		end
+		local data = view.edit_id and W.neutral_data(view.edit_id)
+		view.neutral = { tier, data and (data[tostring(tier)] or data[tier]) or false }
+	end
+	return view.neutral[1], view.neutral[2] or nil
+end
+
 function W.timeline(x, y, w)
 	local view = state.view
 	local fork = view and view.role and view.role.fork
-	local hw = w
+	local qx = W.quick_set("bar", x + w, y - 6)
+	qx = W.quick_set("autobuy", qx, y - 6)
 	if fork then
-		hw = w - 92
 		for i = 1, 2 do
 			local name = i == 1 and fork.a or fork.b
-			local cx = x + w - (3 - i) * 38 + 4
+			local cx = qx - (3 - i) * 38 + 4
 			local on = fork.pick == i
 			local hot = hover_t("fork" .. i, cx, y - 5, 34, 24)
 			W.pic(item_image(name), cx + 2, y - 3, 30, 20, 4, on and 0 or 1, false, (not on) and N.DONE or nil)
@@ -6339,7 +6524,7 @@ function W.timeline(x, y, w)
 			if hot > 0.5 then W.tip = { text = string.format(L("bb_fork_tip"), i, item_title(name)), x = cx + 17, y = y + 24 } end
 		end
 	end
-	W.head(L("bb_route_title"), x, y, hw, state.turbo and L("bb_tl_hint_turbo") or L("bb_tl_hint"))
+	W.head(L("bb_route_title"), x, y, w)
 	if not view or not view.route then
 		W.empty(L("bb_route_empty"), x, y + 34, w)
 		return y + 164
@@ -6453,17 +6638,30 @@ function W.more(x, y, w, h)
 	if not view or not view.route then return end
 	local sh = W.shelf_data(view)
 	local iw, ih, gap = 44, 32, 8
+	local tier, node = W.neutrals(view)
+	local low = y + h - (node and 62 or 0)
 	local per = math.max(1, math.floor((w + gap) / (iw + gap)))
 	local ba = G.alpha
 	for i, e in ipairs(sh.more) do
 		local col, row = (i - 1) % per, math.floor((i - 1) / per)
 		local sx, sy = x + col * (iw + gap), y + 26 + row * (ih + gap)
-		if sy + ih > y + h then break end
+		if sy + ih > low then break end
 		G.alpha = ba * W.since(state.win.open_at, 0.15 + i * 0.02, 0.22)
 		W.icon(item_image(e.name), sx, sy, iw, ih, 6, "sh_m" .. i)
 		button("item", sx, sy, iw, ih, e.name)
 	end
 	G.alpha = ba
+	if not node then return end
+	text(fonts.w500, 13, string.format(L("bb_neutral_title"), tier), x, low + 4, N.MUTED)
+	for i, e in ipairs(node.i or K.NONE) do
+		if i > per then break end
+		local sx = x + (i - 1) * (iw + gap)
+		if W.icon(item_image(e[1]), sx, low + 28, iw, ih, 6, "nt" .. i) > 0.5 then
+			local line = item_title(e[1]) .. ": " .. string.format(L("bb_neutral_tip"), e[2])
+			if node.g == 1 then line = line .. " · " .. L("bb_neutral_group") end
+			W.tip = { text = line, x = sx + iw / 2, y = low - 4 }
+		end
+	end
 end
 
 function W.build(w, h)
@@ -6547,7 +6745,7 @@ function W.fight(w, h)
 		local phys = tween("f_phys", src.phys / total, 6)
 		Render.Circle(P(cx, cy), 60 * G.s, A(N.TRACK), 8 * G.s, 0, 1, false, 64)
 		W.donut(cx, cy, 60, 8, mag, phys, grow)
-		text(fonts.d600, 24, W.num(W.count("f_total", math.floor(total * grow))), cx, cy - 18, N.TEXT, "center")
+		text(fonts.n600, 24, W.num(W.count("f_total", math.floor(total * grow))), cx, cy - 18, N.TEXT, "center")
 		text(fonts.w500, 12, L(death and "bb_fight_hint_death" or "bb_fight_hint"), cx, cy + 10, N.MUTED, "center")
 		local gx, gr = lx + 162, lx + lw
 		for i, r in ipairs(K.DMG_ROWS) do
@@ -6982,7 +7180,7 @@ function W.onb_check(x, y, t)
 end
 
 function W.onb_title(q, s)
-	text(fonts.d600, 30, q, 56, 86, N.TEXT)
+	text(fonts.n600, 30, q, 56, 86, N.TEXT)
 	text(fonts.w500, 15, s, 56, 130, N.MUTED)
 end
 
@@ -6996,8 +7194,8 @@ function W.onb_intro(w)
 	W.glyph(K.LOGO, 40, cx, cy + (1 - e) * 10, N.ACCENT)
 	W.onb_rise(t, 0.25, ba, by0)
 	local title = L("bb_title")
-	text(fonts.d700, 54, title, cx, cy + 40, N.TEXT, "center")
-	local lw = measure(fonts.d700, 54, title) * W.ease((t - 0.5) / 0.6)
+	text(fonts.n700, 54, title, cx, cy + 40, N.TEXT, "center")
+	local lw = measure(fonts.n700, 54, title) * W.ease((t - 0.5) / 0.6)
 	if lw > 1 then rect(cx - lw / 2, cy + 112, lw, 2, N.ACCENT, 1) end
 	W.onb_rise(t, 0.55, ba, by0)
 	text(fonts.w500, 18, L("bb_onb_hello"), cx, cy + 134, N.MUTED, "center")
@@ -7085,7 +7283,7 @@ function W.onb_done(w)
 	frame_line(cx - r, cy - r, r * 2, r * 2, N.ACCENT, r, 2)
 	W.glyph(K.ONB_CHECK, math.floor(28 * sc + 0.5), cx, cy, N.ACCENT)
 	W.onb_rise(t, 0.2, ba, by0)
-	text(fonts.d600, 34, L("bb_onb_done"), cx, cy + 62, N.TEXT, "center")
+	text(fonts.n600, 34, L("bb_onb_done"), cx, cy + 62, N.TEXT, "center")
 	W.onb_rise(t, 0.35, ba, by0)
 	local pills = { o.role > 0 and L("bb_onb_r" .. o.role) or L("bb_onb_lobby"), L("bb_onb_m" .. o.mode), L(o.shop == 1 and "bb_onb_shop_on" or "bb_onb_shop_off"), POOL.label() }
 	local ws, total = {}, -8
@@ -7191,7 +7389,7 @@ function W.news_draw(open)
 	W.glyph(K.CLOSE, 13, bx + bw / 2, by + bh / 2, mix(N.MUTED, N.TEXT, hot))
 	button("news", w - 48, 14, 28, 28, "ok")
 	W.onb_rise(t, 0.08, ba, by0)
-	text(fonts.d600, 26, L("bb_news_title"), x, 52, N.TEXT)
+	text(fonts.n600, 26, L("bb_news_title"), x, 52, N.TEXT)
 	text(fonts.w500, 13, L("bb_news_sub"), x, 92, N.MUTED)
 	local y = 130
 	for i, lines in ipairs(rows) do
@@ -7434,10 +7632,10 @@ function W.team_tab(w, h)
 		if i > 1 then rect(x, ry, cw, 1, N.LINE) end
 		local cy = ry + rh / 2
 		W.pic(hero_image(m.unit), x, cy - 25, 88, 50, 8)
-		text(fonts.w600, 16, fit(fonts.w600, 16, hero_title(m.unit), 230), x + 104, cy - 21, N.TEXT)
-		text(fonts.w500, 13, fit(fonts.w500, 13, m.sub or "", 230), x + 104, cy + 3, N.MUTED)
-		W.team_group(L("bb_team_next"), m, m.nexts or K.NONE, x + 360, cy, "tn" .. i)
-		W.team_group(L("bb_vs_title"), m, m.vs, x + 560, cy, "tv" .. i)
+		text(fonts.w600, 16, fit(fonts.w600, 16, hero_title(m.unit), math.min(230, cw * 0.42 - 112)), x + 104, cy - 21, N.TEXT)
+		text(fonts.w500, 13, fit(fonts.w500, 13, m.sub or "", math.min(230, cw * 0.42 - 112)), x + 104, cy + 3, N.MUTED)
+		W.team_group(L("bb_team_next"), m, m.nexts or K.NONE, x + math.min(360, cw * 0.42), cy, "tn" .. i)
+		W.team_group(L("bb_vs_title"), m, m.vs, x + math.min(560, cw * 0.7), cy, "tv" .. i)
 		ry = ry + rh
 	end
 	G.alpha = ba
@@ -8545,20 +8743,25 @@ end
 local function buy_item(name)
 	local player, hero = Players.GetLocal(), Heroes.GetLocal()
 	if not player or not hero then return end
-	local cat = load_catalog()
 	local gold = Player.GetTotalGold(player)
-	local need = missing_parts(name, owned_items(hero))
-	if #need == 0 then
-		need = missing_parts(name, K.NONE)
-	end
-	table.sort(need, function(a, b) return item_cost(a) > item_cost(b) end)
+	local groups = EDIT.plan(name, owned_items(hero))
+	if #groups == 0 then groups = EDIT.plan(name, K.NONE) end
 	local bought = {}
-	for _, part in ipairs(need) do
-		local entry = cat.by_name[part]
-		if entry and entry.cost <= gold then
-			purchase(entry.id)
-			gold = gold - entry.cost
-			bought[#bought + 1] = item_title(part)
+	for _ = 1, 20 do
+		local pick = EDIT.pick(groups, gold)
+		if not pick or not purchase(pick.id) then break end
+		gold = gold - pick.cost
+		bought[#bought + 1] = item_title(pick.name)
+		for g, group in ipairs(groups) do
+			local hit = nil
+			for i, part in ipairs(group) do
+				if part == pick.name then hit = i end
+			end
+			if hit then
+				table.remove(group, hit)
+				if #group == 0 then table.remove(groups, g) end
+				break
+			end
 		end
 	end
 	if #bought > 0 then
@@ -8599,6 +8802,11 @@ local function click(key)
 				state.anim.dropdown = 0
 			elseif b.kind == "step" and left then
 				set_setting("scale", b.value)
+			elseif b.kind == "cycle" and left then
+				for _, st in ipairs(K.SETTINGS) do
+					if st.key == b.value then set_setting(st.key, (setting(st.key) + 1) % st.count) end
+				end
+				state.next_model = 0
 			elseif b.kind == "toggle" and left then
 				set_setting(b.value, 1 - setting(b.value))
 				state.next_model = 0
@@ -9115,6 +9323,8 @@ do
 		if line then s.neut = decode(line) end
 		return s.neut
 	end
+
+	W.neutral_data = shop.neutral_data
 
 	function shop.draw_neutral(y, bw, id)
 		local d = shop.neutral_data(id)
@@ -10276,24 +10486,6 @@ function AB.start(hero)
 	AB.chat(bought, string.format(L("bb_ab_start"), #bought, ab.spent))
 end
 
-function AB.need(name, owned)
-	local need = {}
-	local function walk(item, depth)
-		if depth > 0 and (owned[item] or 0) > 0 then
-			owned[item] = owned[item] - 1
-			return
-		end
-		local parts = load_catalog().parts[item]
-		if not parts or depth > 6 then
-			need[#need + 1] = item
-			return
-		end
-		for _, part in ipairs(parts) do walk(part, depth + 1) end
-	end
-	walk(name, 0)
-	return need
-end
-
 function AB.snapshot(hero)
 	local counts, free = {}, 0
 	for slot = 0, 5 do
@@ -10301,6 +10493,24 @@ function AB.snapshot(hero)
 	end
 	carried(hero, function(_, name) counts[name] = (counts[name] or 0) + 1 end, 14)
 	return counts, free
+end
+
+function AB.junk(hero)
+	local cat = load_catalog()
+	for slot = 0, 5 do
+		local item = NPC.GetItemByIndex(hero, slot)
+		local name = item and Ability.GetName(item)
+		local entry = name and cat.by_name[name]
+		if entry and not entry.gone and (entry.stack or entry.cost <= K.AB_JUNK) and not K.BOOTS[name] then return true end
+	end
+	return false
+end
+
+function AB.room(hero)
+	for slot = 6, 14 do
+		if slot ~= K.TP_SLOT and not NPC.GetItemByIndex(hero, slot) then return true end
+	end
+	return false
 end
 
 function AB.merges(name, held)
@@ -10328,6 +10538,7 @@ function AB.sold(name, gain, counts, view)
 	end
 	if not target or state.ab_off[target] then return end
 	state.ab_off[target], state.vs_off[target] = true, true
+	if state.lock == target then state.lock = nil end
 	ab.pending = nil
 	state.next_model = 0
 	AB.chat({ target }, string.format(L("bb_ab_sold"), item_title(target)))
@@ -10413,30 +10624,22 @@ function AB.game(hero)
 			ab.full = step.name
 			AB.chat({ step.name }, string.format(L("bb_ab_full"), item_title(step.name)))
 		end
-		return
+		if not view.sell and not AB.junk(hero) then return end
+	else
+		ab.full = nil
 	end
-	ab.full = nil
+	if free < 1 and step.name ~= K.SHARD and not AB.room(hero) then return end
 	local owned = owned_items(hero)
 	if is_owned(step.name, owned) then
 		state.next_model = 0
 		return
 	end
-	local need = AB.need(step.name, owned)
-	if #need == 0 then return end
-	local cat = load_catalog()
-	local parts_left = false
-	for _, part in ipairs(need) do
-		local entry = cat.by_name[part]
-		if entry and not entry.recipe then parts_left = true end
-	end
-	local pick = nil
-	for _, part in ipairs(need) do
-		local entry = cat.by_name[part]
-		if entry and not entry.gone and entry.cost > 0 and entry.cost <= gold and state.clock >= (ab.fail[part] or 0) and not (entry.recipe and parts_left) then
-			if not pick or entry.cost > pick.cost then pick = { name = part, cost = entry.cost, id = entry.id } end
-		end
-	end
+	local groups, need = EDIT.plan(step.name, owned), 0
+	for _, group in ipairs(groups) do need = need + #group end
+	if need == 0 then return end
+	local pick = EDIT.pick(groups, gold, ab.fail)
 	if not pick or not purchase(pick.id) then return end
+	state.lock = step.name
 	ab.pending = { name = pick.name, cost = pick.cost, gold = gold, had = counts[pick.name] or 0, step = step.name, had_step = counts[step.name] or 0, at = state.clock + K.AB_WAIT }
 	ab.mine[pick.name] = state.clock + K.AB_MINE
 	ab.mine[step.name] = state.clock + K.AB_MINE
@@ -10445,13 +10648,13 @@ function AB.game(hero)
 	state.next_model = state.clock + 0.4
 	state.win.status = string.format(L("bb_status_buy"), item_title(pick.name))
 	local msg
-	if #need == 1 then
+	if need == 1 then
 		msg = pick.name == step.name and item_title(step.name) or string.format(L("bb_ab_done"), item_title(step.name))
 	else
 		msg = string.format(L("bb_ab_part"), item_title(pick.name), item_title(step.name))
 	end
 	if step.vs_reason then msg = msg .. ", " .. step.vs_reason end
-	AB.chat(#need == 1 and { step.name } or { pick.name }, msg)
+	AB.chat(need == 1 and { step.name } or { pick.name }, msg)
 	log("autobuy " .. pick.name .. " for " .. step.name)
 end
 
@@ -10637,7 +10840,8 @@ function script.OnGameEnd()
 	state.draft = { ours = {}, theirs = {}, bans = {}, my_team = nil, my_hero = nil, my_pos = nil, sig = "", phase = false }
 	state.chat_bans = {}
 	state.vs_off = {}
-	state.ab_off = {}
+	state.ab_off, state.had, state.got, state.lock = {}, {}, {}, nil
+	state.pos_lobby, state.role_hand = nil, false
 	TEAM.list, TEAM.shared, TEAM.sent, TEAM.next = nil, nil, {}, 0
 	state.vs_at = {}
 	state.gpm_log = {}
